@@ -1,4 +1,1850 @@
-<!-- ============================================================
-PASTE YOUR Index.html HERE (select all on GitHub's editor, paste, commit).
-Copy it straight from the Apps Script editor (the HTML file named "Index").
-============================================================ -->
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dummy Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+/* ---------- THEMES ---------- */
+:root,[data-theme="dark"]{
+  --bg:#12121a;--card:#1b1b25;--card2:#232330;--ink:#f3f3f8;--mut:#9b9bb2;
+  --accent:#e0698f;--accent2:#c9577d;--line:#2d2d3d;--th:#22222f;--hover:#252534;
+  --good:#34d399;--bad:#f87171;--warn:#fbbf24;--blue:#60a5fa;--input:#232330;--menu:#1e1e28;--shadow:0 10px 34px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f4f4f8;--card:#ffffff;--card2:#f5f5fa;--ink:#1f1f2e;--mut:#6b6b80;
+  --accent:#e0698f;--accent2:#c9577d;--line:#e4e4ec;--th:#f0f0f6;--hover:#fafafd;
+  --good:#059669;--bad:#dc2626;--warn:#d97706;--blue:#2563eb;--input:#ffffff;--menu:#ffffff;--shadow:0 10px 34px rgba(0,0,0,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select{font-family:inherit}
+select,input{color:var(--ink)}
+
+/* ---------- LOGIN ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+.lbox{background:var(--card);border:1px solid var(--line);padding:34px 32px;border-radius:16px;width:92%;max-width:370px;box-shadow:var(--shadow);text-align:center}
+.lbox h2{margin:0 0 4px}.lbox p{margin:0 0 18px;color:var(--mut)}
+.lbox input[type=password]{width:100%;padding:12px 14px;border:1px solid var(--line);background:var(--input);border-radius:10px;font-size:15px;margin-bottom:10px}
+.lbox .err{color:var(--bad);min-height:18px;margin-bottom:8px;font-size:13px}
+.lbox .tw{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--mut);font-size:12px}
+
+/* ---------- BUTTONS ---------- */
+.btn{background:var(--accent);color:#fff;border:0;padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:700;font-size:13px}
+.btn:hover{background:var(--accent2)}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn.ghost:hover{background:var(--card2)}
+.btn.full{width:100%;padding:12px;font-size:15px}
+.btn.line{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.line:hover{background:var(--hover)}
+.btn.sm{padding:8px 12px;font-size:12px}
+.themeSel{padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--input);font-size:13px;cursor:pointer}
+
+/* ---------- LAYOUT ---------- */
+.wrap{max-width:1560px;margin:0 auto;padding:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tinfo{font-size:12px;color:var(--mut)}
+.toolbar .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h3{margin:0;font-size:16px}
+.sec-sub{color:var(--mut);font-size:12px;margin-top:3px}
+.chead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.chead .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chead select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--input)}
+
+/* ---------- TYPE SELECTOR ---------- */
+.segbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.segbar .sl{font-weight:800;font-size:14px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;color:var(--mut);padding:10px 20px;border-radius:9px;font-weight:800;font-size:13px;cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--accent);color:#fff}
+.segnote{font-size:12px;color:var(--mut)}
+
+/* ---------- FILTERS ---------- */
+.fgs{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.fg{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card2);display:flex;flex-direction:column;gap:8px}
+.fg .fgt{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.fg .fgr{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:4px;min-width:120px}
+.f label{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.f input,.f select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--input)}
+.f.chk{flex-direction:row;align-items:center;min-width:auto;padding-bottom:8px}
+.f.chk label{text-transform:none;font-size:13px;color:var(--ink);font-weight:500}
+.info{font-size:12px;color:var(--mut);margin:-6px 0 12px;line-height:1.6}
+.info b{color:var(--ink)}
+.warn{background:rgba(245,158,11,.12);border:1px solid #f59e0b;color:#f59e0b;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:12px;display:none;line-height:1.6}
+
+/* ---------- SECTION BARS (group by + filters per section) ---------- */
+.sbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.sbar .f{min-width:105px}
+.sbar .f.grp select{border-color:var(--accent);font-weight:700}
+.sbar .f.wide{min-width:150px}
+.sbar .sbt{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.06em;align-self:center;margin-right:2px}
+
+/* ---------- CAMPAIGN MULTI-SELECT ---------- */
+.ms{position:relative}
+.msb{min-width:230px;max-width:300px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:var(--input);color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msp{position:absolute;top:calc(100% + 6px);left:0;z-index:70;width:380px;max-width:92vw;background:var(--menu);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.msp input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--input);margin-bottom:8px;font-size:13px}
+.msa{font-size:12px;margin-bottom:8px;color:var(--mut)}
+.msa a{color:var(--accent);cursor:pointer;font-weight:800}
+.msl{max-height:300px;overflow:auto}
+.msi{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:6px;cursor:pointer;font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500}
+.msi:hover{background:var(--card2)}
+.msi .msn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msi small{color:var(--mut);white-space:nowrap}
+
+/* ---------- RULES ---------- */
+details.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+details.rules summary{cursor:pointer;font-weight:800}
+.rgrid{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;align-items:flex-end}
+.rtxt{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.7}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:12px}
+.kpi .l{font-size:11px;color:var(--mut);font-weight:700;text-transform:uppercase}
+.kpi .v{font-size:20px;font-weight:800;margin-top:4px}
+.kpi .ks{font-size:11px;color:var(--mut);margin-top:4px}
+.good{color:var(--good);font-weight:700}.bad{color:var(--bad);font-weight:700}
+
+/* ---------- DELTAS / BADGES ---------- */
+.dl{font-weight:800;font-size:11px;white-space:nowrap}
+.dl.up{color:var(--good)}.dl.dn{color:var(--bad)}.dl.nu{color:var(--mut)}
+.cs{font-size:10.5px;color:var(--mut);margin-top:1px}
+.tb{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:800}
+.tb.tv{background:rgba(96,165,250,.16);color:var(--blue)}
+.tb.ts{background:rgba(251,191,36,.16);color:var(--warn)}
+.vb{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.v-scale{background:rgba(52,211,153,.18);color:var(--good)}
+.v-good{background:rgba(96,165,250,.16);color:var(--blue)}
+.v-watch{background:rgba(155,155,178,.2);color:var(--mut)}
+.v-fix{background:rgba(251,191,36,.18);color:var(--warn)}
+.v-kill{background:rgba(248,113,113,.18);color:var(--bad)}
+.st{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:800;white-space:nowrap}
+.st-on{background:rgba(52,211,153,.18);color:var(--good)}
+.st-off{background:rgba(155,155,178,.2);color:var(--mut)}
+.st-warn{background:rgba(251,191,36,.18);color:var(--warn)}
+.st-bad{background:rgba(248,113,113,.18);color:var(--bad)}
+
+/* ---------- TABLES ---------- */
+.tbl{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th{position:sticky;top:0;background:var(--th);padding:9px 10px;cursor:pointer;white-space:nowrap;border-bottom:1px solid var(--line);user-select:none;font-weight:700;z-index:2}
+th:hover{color:var(--accent)}
+th .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:5px}
+th .chev{opacity:.5;font-size:10px;margin-left:4px}
+td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th.l,td.l{text-align:left}th.r,td.r{text-align:right}
+td.l{max-width:300px;overflow:hidden;text-overflow:ellipsis}
+td.wrap{white-space:normal;min-width:320px;max-width:460px;line-height:1.45}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--card)}
+th:first-child{background:var(--th);z-index:4}
+td:first-child{z-index:1}
+tr:hover td{background:var(--hover)}
+tr:hover td:first-child{background:var(--hover)}
+.empty{padding:26px;text-align:center;color:var(--mut)}
+.note{padding:8px 12px;font-size:12px;color:var(--mut)}
+.note a{color:var(--accent);cursor:pointer;font-weight:700;text-decoration:none}
+
+/* ---------- COLUMN MENU ---------- */
+#colMenu{position:fixed;display:none;z-index:100;width:290px;background:var(--menu);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+#colMenu .mi{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font-size:15px;font-weight:800;padding:10px 8px;cursor:pointer;border-radius:8px}
+#colMenu .mi.sm{font-size:13px;color:var(--mut)}
+#colMenu .mi:hover{background:var(--card2)}
+#colMenu .msep{height:1px;background:var(--line);margin:8px 0 12px}
+#colMenu .mrow{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#colMenu .mrow span{color:var(--mut);font-weight:700}
+#colMenu .minp{width:100%;min-width:0;padding:12px;border:1px solid var(--line);background:var(--input);border-radius:10px;font-size:14px}
+#colMenu .minp.full{margin-bottom:12px}
+#colMenu .minp:focus{outline:none;border-color:var(--accent)}
+#colMenu .mapply{width:100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+#colMenu .mapply:hover{background:var(--accent2)}
+#colMenu .mclear{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--mut);font-size:12px;cursor:pointer;font-weight:700}
+#colMenu .mclear:hover{color:var(--accent)}
+
+/* ---------- METRIC PICKER ---------- */
+#metricMenu{position:fixed;display:none;z-index:110;width:350px;max-width:94vw;max-height:72vh;overflow:auto;background:var(--menu);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+#metricMenu .mmt{font-weight:800;font-size:15px;margin-bottom:10px}
+#metricMenu .mmt span{color:var(--mut);font-weight:600;font-size:12px}
+#metricMenu .mmp{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#metricMenu .mmp button{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer}
+#metricMenu .mmp button:hover{border-color:var(--accent);color:var(--accent)}
+#metricMenu .mmg{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.05em;margin:12px 0 6px}
+#metricMenu .mmk{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+#metricMenu .mmk label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+
+/* ---------- INSIGHTS ---------- */
+.ins{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px}
+.ins li{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 14px;line-height:1.55;font-size:13px}
+.ins li .ic{margin-right:6px}
+
+/* ---------- DECISION CENTER ---------- */
+.vcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.vc{border:1.5px solid var(--line);background:var(--card2);border-radius:12px;padding:12px;cursor:pointer}
+.vc:hover{border-color:var(--accent)}
+.vc.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(224,105,143,.25)}
+.vc .vt{font-weight:800;font-size:13px}
+.vc .vn{font-size:22px;font-weight:800;margin:4px 0}
+.vc .vs{font-size:11.5px;color:var(--mut);line-height:1.5}
+.banner{background:var(--card2);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.6}
+
+/* ---------- FUNNEL ---------- */
+.fun{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.fr{display:grid;grid-template-columns:170px 1fr minmax(260px,430px);gap:10px;align-items:center}
+.fbar{background:var(--card2);border-radius:8px;height:26px;overflow:hidden}
+.fbar div{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:8px}
+.fr .n{font-size:12px;color:var(--mut)}
+@media(max-width:1000px){.fr{grid-template-columns:110px 1fr}.fr .n{grid-column:1/3}.ins{grid-template-columns:1fr}}
+
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:200;font-weight:800;color:#fff}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:300}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="lbox">
+    <h2>Dummy Dashboard</h2>
+    <p>Enter password to continue</p>
+    <input type="password" id="pw" placeholder="Password" autocomplete="off">
+    <div class="err" id="loginErr"></div>
+    <button class="btn full" onclick="doLogin()">Login</button>
+    <div class="tw">Theme
+      <select class="themeSel" onchange="setTheme(this.value)">
+        <option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div id="busy">Loading data…</div>
+<div id="toast"></div>
+<div id="colMenu"></div>
+<div id="metricMenu"></div>
+
+<!-- APP -->
+<div id="app" style="display:none">
+  <div class="wrap">
+
+    <div class="toolbar">
+      <div class="tinfo" id="updInfo"></div>
+      <div class="acts">
+        <select class="themeSel" onchange="setTheme(this.value)" title="Theme">
+          <option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option>
+        </select>
+        <button class="btn line" onclick="refreshData()">Refresh data</button>
+        <button class="btn line" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="warn" id="warnBox"></div>
+
+    <!-- TYPE SELECTOR -->
+    <div class="segbar">
+      <span class="sl">Show stats for</span>
+      <div class="seg" id="typeSeg">
+        <button type="button" id="segAll" data-t="" class="on">Both</button>
+        <button type="button" id="segStatic" data-t="Static">Static (Ads)</button>
+        <button type="button" id="segVideo" data-t="Video">Video</button>
+      </div>
+      <span class="segnote" id="segNote"></span>
+    </div>
+
+    <!-- GLOBAL FILTERS -->
+    <div class="card">
+      <input type="hidden" id="fType" value="">
+      <div class="fgs">
+        <div class="fg"><div class="fgt">Period</div><div class="fgr">
+          <div class="f"><label>Quick range</label>
+            <select id="fPreset">
+              <option value="">Custom</option><option value="1">Last 1 week</option><option value="2">Last 2 weeks</option>
+              <option value="4">Last 4 weeks</option><option value="8">Last 8 weeks</option><option value="12">Last 12 weeks</option>
+              <option value="all">All weeks</option>
+            </select></div>
+          <div class="f"><label>From week</label><select id="fFrom"></select></div>
+          <div class="f"><label>To week</label><select id="fTo"></select></div>
+        </div></div>
+
+        <div class="fg"><div class="fgt">Compare with</div><div class="fgr">
+          <div class="f"><label>Comparison</label>
+            <select id="fCmp"><option value="prev">Previous period (auto)</option><option value="custom">Custom weeks</option><option value="off">Off</option></select></div>
+          <div class="f cmpc" style="display:none"><label>Compare from</label><select id="fCmpFrom"></select></div>
+          <div class="f cmpc" style="display:none"><label>Compare to</label><select id="fCmpTo"></select></div>
+        </div></div>
+
+        <div class="fg"><div class="fgt">Campaigns &amp; ads (global)</div><div class="fgr">
+          <div class="f"><label>Campaigns (multi-select)</label>
+            <div class="ms" id="msWrap">
+              <button type="button" class="msb" id="msBtn">All campaigns ▾</button>
+              <div class="msp" id="msPanel" style="display:none">
+                <input id="msSearch" type="text" placeholder="Search campaign name or ID…" autocomplete="off">
+                <div class="msa"><a id="msAll">Select all shown</a> · <a id="msNone">Clear (= all campaigns)</a></div>
+                <div class="msl" id="msList"></div>
+              </div>
+            </div></div>
+          <div class="f"><label>Ad status</label><select id="fStatus"><option value="">All statuses</option></select></div>
+          <div class="f"><label>Search Ad ID / name</label><input id="fSearch" type="text" placeholder="Ad ID or name"></div>
+          <div class="f"><label>Min spend (₹)</label><input id="fMinSpend" type="number" min="0" placeholder="0"></div>
+          <div class="f"><label>Min ROAS</label><input id="fMinRoas" type="number" step="0.1" placeholder="e.g. 2"></div>
+          <div class="f"><label>Purchases</label>
+            <select id="fPurch"><option value="">All ads</option><option value="with">With purchases</option><option value="none">No purchases</option></select></div>
+          <div class="f chk"><label><input type="checkbox" id="fSpendOnly" checked> Only ads with spend</label></div>
+          <button class="btn ghost" onclick="resetFilters()">Reset all filters</button>
+        </div></div>
+      </div>
+    </div>
+    <div class="info" id="countInfo"></div>
+
+    <!-- RULES -->
+    <details class="rules">
+      <summary>Decision rules (Scale / Good / Fix / Kill thresholds)</summary>
+      <div class="rgrid">
+        <div class="f"><label>Min spend to judge (₹)</label><input id="rMinSpend" type="number" min="0"></div>
+        <div class="f"><label>Scale ROAS ≥</label><input id="rScale" type="number" step="0.1" min="0"></div>
+        <div class="f"><label>Good ROAS ≥</label><input id="rGood" type="number" step="0.1" min="0"></div>
+        <div class="f"><label>Kill ROAS below</label><input id="rKill" type="number" step="0.1" min="0"></div>
+        <div class="f"><label>Min purchases to scale</label><input id="rMinPurch" type="number" min="1"></div>
+        <div class="f"><label>Fatigue frequency ≥</label><input id="rMaxFreq" type="number" step="0.1" min="1"></div>
+        <button class="btn ghost" onclick="resetRules()">Reset rules</button>
+      </div>
+      <div class="rtxt">
+        🚀 <b>Scale</b>: ROAS ≥ Scale ROAS and enough purchases · ✅ <b>Good</b>: ROAS ≥ Good ROAS · 🔧 <b>Fix</b>: ROAS between Kill and Good (action tells you where the leak is) ·
+        ☠ <b>Kill</b>: spent enough but 0 purchases or ROAS below Kill ROAS · 👀 <b>Watch</b>: spend below minimum, too early to judge. Rules are saved in this browser.
+      </div>
+    </details>
+
+    <!-- KPI -->
+    <div class="card" id="sKpi">
+      <div class="chead"><div><h3>Overall KPIs</h3><div class="sec-sub" id="kpiSub"></div></div><div class="r"><button class="btn" onclick="downloadTable('tblKpi')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblKpi"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="tbl" id="tblKpi" style="margin-top:12px;display:none"></div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="card" id="sIns">
+      <div class="chead"><div><h3>Smart insights</h3><div class="sec-sub">Auto-generated from the filtered data and your decision rules</div></div><div class="r"><button class="btn" onclick="downloadTable('tblIns')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblIns"></div>
+      <ul class="ins" id="insList"></ul>
+    </div>
+
+    <!-- DECISION CENTER -->
+    <div class="card" id="sDec">
+      <div class="chead">
+        <div><h3>Ad Decision Center</h3><div class="sec-sub">Pick a group: Best / Scale / Good to see winners, Kill to see non-performing ads</div></div>
+        <div class="r"><span style="color:var(--mut);font-size:12px">Show top</span>
+          <select id="topN"><option value="10">10</option><option value="20">20</option><option value="50">50</option><option value="100000">All</option></select>
+          <button class="btn" onclick="downloadTable('tblDecision')">⬇ Download CSV</button></div>
+      </div>
+      <div class="vcs" id="vcs"></div>
+      <div class="banner" id="decBanner"></div>
+      <div class="sbar" id="sb_tblDecision"></div>
+      <div class="tbl" id="tblDecision"></div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div class="card" id="sWeekly">
+      <div class="chead"><div><h3>Weekly trend</h3></div>
+        <div class="r"><button class="btn line" onclick="openMetricMenu(event,'tblWeekly')">Select metrics ▾</button><button class="btn" onclick="downloadTable('tblWeekly')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblWeekly"></div>
+      <div style="position:relative;height:330px"><canvas id="chartWeekly"></canvas></div>
+      <div class="note" id="chartMsg"></div>
+      <div class="tbl" id="tblWeekly" style="margin-top:10px"></div>
+      <div class="note" id="weeklyNote"></div>
+    </div>
+
+    <!-- FUNNEL -->
+    <div class="card" id="sFunnel">
+      <div class="chead"><div><h3>Conversion funnel</h3></div><div class="r"><button class="btn" onclick="downloadTable('tblFunnel')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblFunnel"></div>
+      <div class="fun" id="funnelBox"></div>
+      <div class="tbl" id="tblFunnel" style="margin-top:12px;display:none"></div>
+    </div>
+
+    <!-- ADS -->
+    <div class="card" id="sAds">
+      <div class="chead"><div><h3>Ad performance</h3><div class="sec-sub">One row per Ad ID (or grouped) · click any column header for sort / filter / sort-by-change</div></div>
+        <div class="r"><button class="btn line" onclick="openMetricMenu(event,'tblAds')">Select metrics ▾</button><button class="btn" onclick="downloadTable('tblAds')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblAds"></div>
+      <div class="tbl" id="tblAds"></div>
+    </div>
+
+    <!-- CAMPAIGNS -->
+    <div class="card" id="sCamp">
+      <div class="chead"><div><h3>Campaign performance</h3><div class="sec-sub">Grouped by Campaign ID by default · comparison uses all ads of the campaign in both periods</div></div>
+        <div class="r"><button class="btn line" onclick="openMetricMenu(event,'tblCamp')">Select metrics ▾</button><button class="btn" onclick="downloadTable('tblCamp')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblCamp"></div>
+      <div class="tbl" id="tblCamp"></div>
+    </div>
+
+    <!-- STATIC VS VIDEO -->
+    <div class="card" id="sType">
+      <div class="chead"><div><h3>Static vs Video</h3><div class="sec-sub">Creative type comparison (shown when "Both" is selected)</div></div>
+        <div class="r"><button class="btn line" onclick="openMetricMenu(event,'tblType')">Select metrics ▾</button><button class="btn" onclick="downloadTable('tblType')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblType"></div>
+      <div class="tbl" id="tblType"></div>
+    </div>
+
+    <!-- VIDEO -->
+    <div class="card" id="sVideo">
+      <div class="chead"><div><h3>Video performance</h3></div><div class="r"><button class="btn" onclick="downloadTable('tblVideo')">⬇ Download CSV</button></div></div>
+      <div class="sbar" id="sb_tblVideo"></div>
+      <div class="tbl" id="tblVideo"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= SETTINGS ================= */
+var APP_VERSION = '2.2';      // expected Code.gs version
+var CVR_BASE = 'linkClicks';  // conversion rate = purchases / this ('linkClicks' | 'clicks' | 'lpv')
+var RULE_DEF = {minSpend:1000, scaleRoas:3, goodRoas:2, killRoas:1, minPurch:2, maxFreq:3};
+var RULES = Object.assign({}, RULE_DEF);
+
+/* ================= STATE ================= */
+var $ = function(id){ return document.getElementById(id); };
+var PW = '', DATA = null, KEYS = [], K = {}, ADD = [];
+var ALLS = [], SC = [], ST = [], GR = {}, TOTAL = null, TABLES = {}, chart = null, LASTWS = [];
+var W0 = 0, W1 = 0, timer = null, secTimer = null, THEME = 'dark', MENU = {id:null, k:null}, DEC = 'best';
+var CMP = {on:false, P0:0, P1:0, label:'', warn:''};
+var CAMPS = [], CAMPSEL = {}, MM = null, PICK = {}, SECST = {}, STATUSES = [];
+var VERD = {
+  scale:{label:'Scale', icon:'🚀', cls:'v-scale'},
+  good:{label:'Good', icon:'✅', cls:'v-good'},
+  watch:{label:'Watch', icon:'👀', cls:'v-watch'},
+  fix:{label:'Fix', icon:'🔧', cls:'v-fix'},
+  kill:{label:'Kill', icon:'☠', cls:'v-kill'}
+};
+function curType(){ return $('fType').value; }   // '' = both, 'Static', 'Video'
+
+/* ================= THEME ================= */
+function resolveTheme(p){
+  if (p === 'system') return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  return p;
+}
+function setTheme(p){
+  THEME = p;
+  try { localStorage.setItem('miz_theme', p); } catch(e){}
+  document.documentElement.setAttribute('data-theme', resolveTheme(p));
+  var sels = document.querySelectorAll('.themeSel');
+  for (var i = 0; i < sels.length; i++) sels[i].value = p;
+  if (DATA) drawChart();
+}
+(function initTheme(){
+  var saved = 'dark';
+  try { saved = localStorage.getItem('miz_theme') || 'dark'; } catch(e){}
+  setTheme(saved);
+  if (window.matchMedia){
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var fn = function(){ if (THEME === 'system') setTheme('system'); };
+    if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn);
+  }
+})();
+
+/* ================= FORMAT ================= */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function nf0(n){ return Math.round(n || 0).toLocaleString('en-IN'); }
+function nf2(n){ return (n || 0).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function money0(n){ return '₹' + nf0(n); }
+function money2(n){ return '₹' + nf2(n); }
+function pct(n){ return nf2(n) + '%'; }
+function xf(n){ return nf2(n) + 'x'; }
+function sec(n){ return nf2(n) + 's'; }
+function roasF(v){ var c = v >= RULES.goodRoas ? 'good' : (v > 0 && v < RULES.killRoas ? 'bad' : ''); return '<span class="' + c + '">' + xf(v) + '</span>'; }
+function typeBadge(v){ return v === 'Video' ? '<span class="tb tv">Video</span>' : '<span class="tb ts">Static</span>'; }
+function verdictBadge(v){ var m = VERD[String(v || '').toLowerCase()]; return m ? '<span class="vb ' + m.cls + '">' + m.icon + ' ' + m.label + '</span>' : esc(v); }
+function statusLabel(v){
+  var s = String(v == null || v === '' ? 'UNKNOWN' : v).replace(/_/g, ' ').toLowerCase();
+  return s.replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); });
+}
+function statusBadge(v){
+  var u = String(v == null || v === '' ? 'UNKNOWN' : v).toUpperCase(), cls = 'st-off';
+  if (u === 'ACTIVE') cls = 'st-on';
+  else if (/DISAPPROVED|DELETED|REJECT/.test(u)) cls = 'st-bad';
+  else if (/ISSUE|PENDING|REVIEW|PROCESS/.test(u)) cls = 'st-warn';
+  return '<span class="st ' + cls + '">' + esc(statusLabel(u)) + '</span>';
+}
+function toast(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(function(){ t.style.display = 'none'; }, 2200); }
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function strip(h){ return String(h).replace(/<[^>]+>/g, ''); }
+
+/* ================= COMPARE HELPERS ================= */
+function chg(cur, prev){ if (prev > 0) return (cur - prev) / prev * 100; if (cur > 0) return Infinity; return null; }
+function chgNum(cur, prev){ var d = chg(cur, prev); return (d === null || d === Infinity) ? null : d; }
+// b = 'up' (higher is better), 'down' (lower is better), 'n' (neutral)
+function deltaBadge(cur, prev, b){
+  var d = chg(cur, prev);
+  if (d === null) return '<span class="dl nu">–</span>';
+  var txt, cls = 'nu';
+  if (d === Infinity){ txt = 'new'; cls = b === 'n' ? 'nu' : (b === 'down' ? 'dn' : 'up'); }
+  else {
+    var up = d > 0;
+    txt = (d > 0 ? '▲ ' : (d < 0 ? '▼ ' : '')) + Math.abs(d).toLocaleString('en-IN', {maximumFractionDigits:1}) + '%';
+    if (d !== 0 && b !== 'n') cls = ((b === 'up') === up) ? 'up' : 'dn';
+  }
+  return '<span class="dl ' + cls + '">' + txt + '</span>';
+}
+
+/* ================= COLUMN DEFS ================= */
+function N(k, label, f, b, pf){ return {k:k, label:label, f:f, b:b || 'up', pf:pf}; }
+var C = {
+  name:{k:'name',label:'Ad name',f:esc,text:true},
+  id:{k:'id',label:'Ad ID',f:esc,text:true,idcol:true},
+  type:{k:'type',label:'Type',f:typeBadge,text:true},
+  est:{k:'est',label:'Status',f:statusBadge,text:true},
+  cst:{k:'cst',label:'Configured',f:statusBadge,text:true},
+  vlabel:{k:'vlabel',label:'Verdict',f:verdictBadge,text:true},
+  action:{k:'action',label:'Suggested action',f:esc,text:true,wrap:true},
+  cname:{k:'cname',label:'Campaign',f:esc,text:true},
+  cid:{k:'cid',label:'Campaign ID',f:esc,text:true,idcol:true},
+  week:{k:'week',label:'Period',f:esc,text:true},
+  ads:{k:'ads',label:'Ads',f:nf0,cmp:false},
+  nScale:{k:'nScale',label:'🚀 Scale ads',f:nf0,cmp:false},
+  nKill:{k:'nKill',label:'☠ Kill ads',f:nf0,cmp:false},
+  share:{k:'share',label:'% of spend',f:pct,cmp:false},
+  spend:N('spend','Spend',money0,'n'),
+  impressions:N('impressions','Impressions',nf0),
+  reach:N('reach','Reach',nf0),
+  freq:N('freq','Frequency',nf2,'n'),
+  clicks:N('clicks','Clicks',nf0),
+  linkClicks:N('linkClicks','Link clicks',nf0),
+  lpv:N('lpv','LP views',nf0),
+  atc:N('atc','Add to cart',nf0),
+  ic:N('ic','Checkouts',nf0),
+  purchases:N('purchases','Purchases',nf0),
+  value:N('value','Purchase value',money0),
+  ctr:N('ctr','CTR',pct),
+  cpc:N('cpc','CPC',money2,'down'),
+  cpm:N('cpm','CPM',money2,'down'),
+  cpa:N('cpa','CPA',money2,'down'),
+  roas:N('roas','ROAS',roasF,'up',xf),
+  aov:N('aov','AOV',money0),
+  cvr:N('cvr','Conv. rate',pct),
+  v:N('v','Video views',nf0),
+  v3:N('v3','3s views',nf0),
+  thru:N('thru','ThruPlay',nf0),
+  v25:N('v25','25%',nf0),
+  v50:N('v50','50%',nf0),
+  v75:N('v75','75%',nf0),
+  v95:N('v95','95%',nf0),
+  v100:N('v100','100%',nf0),
+  hook:N('hook','Hook rate',pct),
+  hold:N('hold','Hold rate',pct),
+  wt:N('wt','Avg watch time',sec)
+};
+function cols(){ return Array.prototype.slice.call(arguments).map(function(k){ return C[k]; }); }
+function colsA(arr){ return cols.apply(null, arr); }
+
+/* ================= METRIC PICKER ================= */
+var ORDER = ['spend','impressions','reach','freq','clicks','linkClicks','ctr','cpc','cpm','lpv','atc','ic','purchases','value','roas','cpa','aov','cvr',
+             'v','v3','thru','hook','hold','v25','v50','v75','v95','v100','wt'];
+var VIDEO_KEYS = ['v','v3','thru','v25','v50','v75','v95','v100','hook','hold','wt'];
+var METRIC_GROUPS = [
+  ['Spend & revenue', ['spend','value','roas','purchases','aov']],
+  ['Cost efficiency', ['cpm','cpc','cpa']],
+  ['Reach & delivery', ['impressions','reach','freq']],
+  ['Clicks & traffic', ['clicks','linkClicks','ctr','lpv']],
+  ['Funnel', ['atc','ic','cvr']],
+  ['Video', VIDEO_KEYS]
+];
+var PL = {v:'Video views', v3:'3-sec views', thru:'ThruPlay', v25:'Watched 25%', v50:'Watched 50%', v75:'Watched 75%', v95:'Watched 95%', v100:'Watched 100%',
+          hook:'Hook rate', hold:'Hold rate', wt:'Avg watch time', ic:'Initiated checkouts', lpv:'Landing page views', atc:'Add to cart', freq:'Frequency', cvr:'Conversion rate'};
+var PRESETS = [
+  ['Core', ['spend','value','roas','purchases','cpa','ctr','cpc','cpm','cvr']],
+  ['Funnel', ['spend','impressions','clicks','linkClicks','lpv','atc','ic','purchases','cvr']],
+  ['Efficiency', ['spend','cpm','cpc','cpa','roas','ctr','cvr']],
+  ['Video', ['spend','impressions','v3','hook','thru','hold','v25','v50','v75','v95','v100','wt']],
+  ['All metrics', 'all']
+];
+var PT = {
+  tblAds:{label:'Ad performance', lead:['id','name','type','est','cst','cname','vlabel'],
+    def:['spend','impressions','reach','freq','clicks','linkClicks','ctr','cpc','cpm','lpv','atc','ic','purchases','value','roas','cpa','aov','cvr'],
+    defV:['spend','impressions','freq','v3','hook','thru','hold','wt','v25','v50','v75','v95','v100','clicks','linkClicks','ctr','cpc','cpm','atc','ic','purchases','value','roas','cpa','aov','cvr']},
+  tblCamp:{label:'Campaign performance', lead:['cname','cid','ads','nScale','nKill','share'],
+    def:['spend','impressions','reach','clicks','ctr','cpc','cpm','atc','ic','purchases','value','roas','cpa','aov','cvr'],
+    defV:['spend','impressions','reach','v3','hook','hold','clicks','ctr','cpc','cpm','atc','ic','purchases','value','roas','cpa','aov','cvr']},
+  tblWeekly:{label:'Weekly trend', lead:['week','ads'],
+    def:['spend','impressions','clicks','ctr','atc','purchases','value','roas','cpa'],
+    defV:['spend','impressions','v3','hook','hold','clicks','ctr','atc','purchases','value','roas','cpa']},
+  tblType:{label:'Static vs Video', lead:['type','ads','share'],
+    def:['spend','impressions','ctr','cpc','cpm','atc','purchases','value','roas','cpa','aov','cvr'],
+    defV:['spend','impressions','ctr','cpc','cpm','atc','purchases','value','roas','cpa','aov','cvr']}
+};
+function availKeys(){ return curType() === 'Static' ? ORDER.filter(function(k){ return VIDEO_KEYS.indexOf(k) < 0; }) : ORDER; }
+function getPick(tid){
+  var av = availKeys(), p = PICK[tid];
+  if (!p) p = (curType() === 'Video' ? PT[tid].defV : PT[tid].def);
+  return p.filter(function(k){ return av.indexOf(k) >= 0; });
+}
+function savePick(){ try { localStorage.setItem('miz_pick', JSON.stringify(PICK)); } catch(e){} }
+function loadPick(){ try { PICK = JSON.parse(localStorage.getItem('miz_pick') || '{}') || {}; } catch(e){ PICK = {}; } }
+
+// lead columns depend on the section's Group by
+var GLEAD = {
+  campaign:['cname','cid','ads','nScale','nKill','share'],
+  type:['type','ads','share'],
+  status:['est','ads','share'],
+  verdict:['vlabel','ads','share'],
+  name:['name','type','ads','share'],
+  week:['week','ads'],
+  month:['week','ads']
+};
+function tblCols(tid){
+  var g = SECST[tid] ? SECST[tid].g : '';
+  var out = (g ? GLEAD[g] : PT[tid].lead).slice(), p = getPick(tid);
+  ORDER.forEach(function(k){ if (p.indexOf(k) >= 0) out.push(k); });
+  return colsA(out);
+}
+function rebuildTable(tid){
+  var t = TABLES[tid]; if (!t) return;
+  t.cols = tblCols(tid);
+  fixTableState(t);
+  drawTable(tid);
+}
+function openMetricMenu(ev, tid){
+  ev.stopPropagation();
+  closeAllMenus();
+  MM = tid;
+  buildMetricMenu();
+  var m = $('metricMenu');
+  m.style.display = 'block';
+  var r = ev.currentTarget.getBoundingClientRect();
+  var left = Math.max(8, Math.min(r.right - m.offsetWidth, window.innerWidth - m.offsetWidth - 8));
+  var top = r.bottom + 6;
+  if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, window.innerHeight - m.offsetHeight - 8);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+}
+function buildMetricMenu(){
+  var tid = MM, picked = getPick(tid), av = availKeys();
+  var h = '<div class="mmt">Show metrics<span> · ' + esc(PT[tid].label) + '</span></div><div class="mmp">';
+  PRESETS.forEach(function(p, i){
+    if (p[0] === 'Video' && curType() === 'Static') return;
+    h += '<button type="button" onclick="applyPreset(' + i + ')">' + p[0] + '</button>';
+  });
+  h += '<button type="button" onclick="resetPick()">Reset</button></div>';
+  METRIC_GROUPS.forEach(function(g){
+    var ks = g[1].filter(function(k){ return av.indexOf(k) >= 0; });
+    if (!ks.length) return;
+    h += '<div class="mmg">' + g[0] + '</div><div class="mmk">';
+    ks.forEach(function(k){
+      h += '<label><input type="checkbox" ' + (picked.indexOf(k) >= 0 ? 'checked' : '') + ' onchange="togglePick(\'' + k + '\',this.checked)"> ' + esc(PL[k] || C[k].label) + '</label>';
+    });
+    h += '</div>';
+  });
+  $('metricMenu').innerHTML = h;
+}
+function togglePick(k, on){
+  var p = getPick(MM).slice(), i = p.indexOf(k);
+  if (on && i < 0) p.push(k);
+  if (!on && i >= 0) p.splice(i, 1);
+  PICK[MM] = p; savePick(); rebuildTable(MM);
+}
+function applyPreset(i){
+  var pr = PRESETS[i][1], av = availKeys();
+  PICK[MM] = pr === 'all' ? av.slice() : pr.filter(function(k){ return av.indexOf(k) >= 0; });
+  savePick(); buildMetricMenu(); rebuildTable(MM);
+}
+function resetPick(){ delete PICK[MM]; savePick(); buildMetricMenu(); rebuildTable(MM); }
+
+/* ================= CALC ================= */
+function blank(){ var o = {wtw:0}; ADD.forEach(function(k){ o[k] = 0; }); return o; }
+function addTo(acc, s){ ADD.forEach(function(k){ acc[k] += s[k]; }); acc.wtw += s.wtw; }
+function finish(s){
+  var d = function(a, b){ return b > 0 ? a / b : 0; };
+  s.ctr = d(s.clicks, s.impressions) * 100;
+  s.cpc = d(s.spend, s.clicks);
+  s.cpm = d(s.spend, s.impressions) * 1000;
+  s.cpa = d(s.spend, s.purchases);
+  s.roas = d(s.value, s.spend);
+  s.aov = d(s.value, s.purchases);
+  s.cvr = d(s.purchases, s[CVR_BASE]) * 100;
+  s.freq = d(s.impressions, s.reach);
+  s.hook = d(s.v3, s.impressions) * 100;
+  s.hold = d(s.thru, s.v3) * 100;
+  s.wt = s.v > 0 ? s.wtw / s.v : 0;
+  return s;
+}
+function sumOf(list){ var a = blank(); list.forEach(function(s){ addTo(a, s); }); return finish(a); }
+function totalOf(list){
+  var t = sumOf(list);
+  if (CMP.on){ var pt = blank(); list.forEach(function(s){ if (s.p) addTo(pt, s.p); }); t.p = finish(pt); }
+  return t;
+}
+function rowSum(r, w0, w1){
+  var s = blank();
+  ADD.forEach(function(k){ var a = r.d[K[k]]; for (var w = w0; w <= w1; w++) s[k] += a[w] || 0; });
+  var wa = r.d[K.wt], va = r.d[K.v];
+  for (var w = w0; w <= w1; w++) s.wtw += (wa[w] || 0) * (va[w] || 0);
+  return finish(s);
+}
+// group a list of ad stats (with their previous-period stats) by a key
+function groupBy(list, keyFn, init, each){
+  var map = {}, order = [];
+  list.forEach(function(s){
+    var k = keyFn(s), g = map[k];
+    if (!g){ g = map[k] = blank(); g.p = CMP.on ? blank() : null; g.ads = 0; init(g, s); order.push(k); }
+    addTo(g, s);
+    if (g.p && s.p) addTo(g.p, s.p);
+    g.ads++;
+    if (each) each(g, s);
+  });
+  return order.map(function(k){ var g = map[k]; finish(g); if (g.p) finish(g.p); return g; });
+}
+
+/* ================= SECTION FILTERS + GROUP BY ================= */
+var ALLG = ['campaign','type','status','verdict','name','week','month'];
+var SEC = {
+  tblKpi:     {groups:[''].concat(ALLG), def:''},
+  tblIns:     {groups:[], def:''},
+  tblDecision:{groups:[''].concat(ALLG), def:''},
+  tblWeekly:  {groups:['week','month','campaign','type','status','verdict','name'], def:'week'},
+  tblFunnel:  {groups:[''].concat(ALLG), def:''},
+  tblAds:     {groups:[''].concat(ALLG), def:''},
+  tblCamp:    {groups:['campaign','type','status','verdict','name','week','month'], def:'campaign'},
+  tblType:    {groups:['type','campaign','status','verdict','name','week','month'], def:'type'},
+  tblVideo:   {groups:['','campaign','status','verdict','name','week','month'], def:''}
+};
+var GLAB = {'':'None (no grouping)', campaign:'Campaign', type:'Static / Video', status:'Ad status', verdict:'Verdict', name:'Ad name', week:'Week', month:'Month'};
+
+function newSec(tid){ return {g:SEC[tid].def, q:'', type:'', est:'', verdict:'', camp:'', minSpend:'', minRoas:''}; }
+function initSec(){
+  SECST = {};
+  Object.keys(SEC).forEach(function(tid){ SECST[tid] = newSec(tid); });
+}
+function isPer(tid){ var g = SECST[tid].g; return g === 'week' || g === 'month'; }
+
+function secBarHtml(tid){
+  var c = SEC[tid], s = SECST[tid], h = '<span class="sbt">Section filters</span>';
+  if (c.groups.length){
+    h += '<div class="f grp"><label>Group by</label><select data-s="' + tid + '" data-f="g">' +
+      c.groups.map(function(g){ return '<option value="' + g + '"' + (s.g === g ? ' selected' : '') + '>' + GLAB[g] + '</option>'; }).join('') + '</select></div>';
+  }
+  h += '<div class="f wide"><label>Search</label><input type="text" data-s="' + tid + '" data-f="q" placeholder="Ad ID / ad / campaign" value="' + esc(s.q) + '"></div>';
+  h += '<div class="f wide"><label>Campaign</label><select data-s="' + tid + '" data-f="camp"><option value="">All campaigns</option>' +
+    CAMPS.map(function(cp){ return '<option value="' + esc(cp.ck) + '"' + (s.camp === cp.ck ? ' selected' : '') + '>' + esc(cp.label) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="f"><label>Type</label><select data-s="' + tid + '" data-f="type">' +
+    [['','All types'],['Static','Static'],['Video','Video']].map(function(o){ return '<option value="' + o[0] + '"' + (s.type === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="f"><label>Status</label><select data-s="' + tid + '" data-f="est"><option value="">All statuses</option>' +
+    STATUSES.map(function(st){ return '<option value="' + esc(st) + '"' + (s.est === st ? ' selected' : '') + '>' + esc(statusLabel(st)) + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="f"><label>Verdict</label><select data-s="' + tid + '" data-f="verdict"><option value="">All verdicts</option>' +
+    Object.keys(VERD).map(function(k){ return '<option value="' + k + '"' + (s.verdict === k ? ' selected' : '') + '>' + VERD[k].icon + ' ' + VERD[k].label + '</option>'; }).join('') + '</select></div>';
+  h += '<div class="f"><label>Min spend (₹)</label><input type="number" min="0" data-s="' + tid + '" data-f="minSpend" placeholder="0" value="' + esc(s.minSpend) + '"></div>';
+  h += '<div class="f"><label>Min ROAS</label><input type="number" step="0.1" data-s="' + tid + '" data-f="minRoas" placeholder="e.g. 2" value="' + esc(s.minRoas) + '"></div>';
+  h += '<button type="button" class="btn ghost sm" onclick="resetSec(\'' + tid + '\')">Reset</button>';
+  return h;
+}
+function buildSecBars(){
+  Object.keys(SEC).forEach(function(tid){ var el = $('sb_' + tid); if (el) el.innerHTML = secBarHtml(tid); });
+}
+function resetSec(tid){
+  SECST[tid] = newSec(tid);
+  delete TABLES[tid];
+  $('sb_' + tid).innerHTML = secBarHtml(tid);
+  renderAll();
+}
+function onSecInput(e){
+  var t = e.target, tid = t.getAttribute && t.getAttribute('data-s');
+  if (!tid || !SECST[tid]) return;
+  var f = t.getAttribute('data-f');
+  SECST[tid][f] = t.value;
+  if (f === 'g') delete TABLES[tid];
+  clearTimeout(secTimer);
+  secTimer = setTimeout(renderAll, 200);
+}
+function secFilter(tid, list){
+  var s = SECST[tid], q = s.q.trim().toLowerCase(), ms = parseFloat(s.minSpend) || 0, mr = parseFloat(s.minRoas);
+  return list.filter(function(x){
+    if (s.camp && x.row.ck !== s.camp) return false;
+    if (s.type && x.type !== s.type) return false;
+    if (s.est && x.est !== s.est) return false;
+    if (s.verdict && x.verdict !== s.verdict) return false;
+    if (q && String(x.id).toLowerCase().indexOf(q) < 0 && String(x.name).toLowerCase().indexOf(q) < 0 && String(x.cname).toLowerCase().indexOf(q) < 0) return false;
+    if (x.spend < ms) return false;
+    if (!isNaN(mr) && x.roas < mr) return false;
+    return true;
+  });
+}
+// per-week / per-month rows built from a list of ad stats
+function periodRows(list, mode){
+  var order = [], map = {}, wStart = (mode === 'week' && CMP.on && W0 > 0) ? W0 - 1 : W0;
+  for (var w = wStart; w <= W1; w++){
+    var lab = String(DATA.weeks[w]), key = lab;
+    if (mode === 'month'){
+      var m = lab.match(/^\d{1,2}[-\/ ]([A-Za-z]{3})[-\/ ](\d{2,4})$/);
+      key = m ? m[1] + '-' + m[2] : lab;
+    }
+    var a = map[key];
+    if (!a){ a = map[key] = blank(); a.week = key; a.ads = list.length; order.push(key); }
+    for (var i = 0; i < list.length; i++){
+      var r = list[i].row;
+      ADD.forEach(function(k){ a[k] += r.d[K[k]][w] || 0; });
+      a.wtw += (r.d[K.wt][w] || 0) * (r.d[K.v][w] || 0);
+    }
+  }
+  var rows = order.map(function(k){ return finish(map[k]); });
+  if (CMP.on) rows.forEach(function(r, i){ r.p = i > 0 ? rows[i - 1] : null; });
+  if (wStart < W0) rows.shift();
+  return rows;
+}
+function secGroup(tid, list){
+  var g = SECST[tid].g, rows;
+  if (!g) return list;
+  if (g === 'week' || g === 'month') rows = periodRows(list, g);
+  else {
+    var kf = {
+      campaign:function(s){ return s.row.ck; },
+      type:function(s){ return s.type; },
+      status:function(s){ return s.est; },
+      verdict:function(s){ return s.verdict; },
+      name:function(s){ return s.name; }
+    }[g];
+    rows = groupBy(list, kf, function(gr, s){
+      gr.cname = s.cname; gr.cid = s.cid; gr.type = s.type; gr.name = s.name; gr.id = '';
+      gr.est = s.est; gr.cst = s.cst;
+      gr.verdict = s.verdict; gr.vlabel = s.vlabel; gr.nScale = 0; gr.nKill = 0; gr._ms = -1;
+    }, function(gr, s){
+      var w = s.spend + (s.p ? s.p.spend : 0);
+      if (w > gr._ms){ gr._ms = w; gr.cname = s.cname; gr.cid = s.cid; }
+      if (s.verdict === 'scale') gr.nScale++;
+      if (s.verdict === 'kill') gr.nKill++;
+    });
+    if (g === 'campaign' || g === 'name') rows.forEach(function(r){ judge(r); });
+  }
+  var tot = sumOf(list).spend;
+  rows.forEach(function(r){ r.share = tot > 0 ? r.spend / tot * 100 : 0; });
+  return rows;
+}
+
+/* ================= VERDICT ENGINE ================= */
+function diagnose(s){
+  if (s.ctr < 1) return 'ROAS ' + xf(s.roas) + ' is below target and CTR is low (' + pct(s.ctr) + ') – weak hook/creative, test a new first 3 seconds or thumbnail';
+  if (s.linkClicks > 0 && s.atc / s.linkClicks < 0.05) return 'ROAS ' + xf(s.roas) + ' – people click but rarely add to cart, check product page, price and offer';
+  if (s.atc > 0 && s.ic / s.atc < 0.4) return 'ROAS ' + xf(s.roas) + ' – add-to-carts are not reaching checkout, check shipping cost, payment/COD options and checkout friction';
+  return 'ROAS ' + xf(s.roas) + ' with CPA ' + money0(s.cpa) + ' – narrow the audience, test a new creative or lower the bid';
+}
+function judge(s){
+  var R = RULES, v, act;
+  if (s.spend <= 0){ v = 'watch'; act = 'No spend in the selected period (paused / off)'; }
+  else if (s.spend < R.minSpend){ v = 'watch'; act = 'Spent only ' + money0(s.spend) + ' (below ' + money0(R.minSpend) + ') – not enough data yet, let it run before judging'; }
+  else if (s.purchases <= 0){ v = 'kill'; act = money0(s.spend) + ' spent with 0 purchases – pause it'; }
+  else if (s.roas < R.killRoas){ v = 'kill'; act = 'ROAS ' + xf(s.roas) + ' is below ' + xf(R.killRoas) + ' – losing money, pause it'; }
+  else if (s.roas >= R.scaleRoas && s.purchases >= R.minPurch){ v = 'scale'; act = 'ROAS ' + xf(s.roas) + ' on ' + nf0(s.purchases) + ' purchases – raise budget 20–30% every 2–3 days or duplicate into a new ad set'; }
+  else if (s.roas >= R.goodRoas){
+    v = 'good';
+    act = s.roas >= R.scaleRoas ? 'High ROAS but only ' + nf0(s.purchases) + ' purchase(s) – keep running until it confirms, then scale' : 'Profitable at ' + xf(s.roas) + ' – keep running, scale slowly (+10–15%)';
+  }
+  else { v = 'fix'; act = diagnose(s); }
+  var notes = [];
+  if (s.spend > 0 && v !== 'kill' && s.freq >= R.maxFreq) notes.push('frequency ' + nf2(s.freq) + ' – fatigue risk, add fresh creative');
+  if (s.p && s.p.roas > 0 && s.p.spend >= R.minSpend * 0.5 && s.spend > 0){
+    var d = (s.roas - s.p.roas) / s.p.roas * 100;
+    if (d <= -25) notes.push('ROAS down ' + Math.abs(Math.round(d)) + '% vs previous period');
+    else if (d >= 25) notes.push('ROAS up ' + Math.round(d) + '% vs previous period');
+  }
+  s.verdict = v; s.vlabel = VERD[v].label; s.action = act + (notes.length ? ' · Note: ' + notes.join('; ') : '');
+}
+
+/* ================= RULES UI ================= */
+var RULE_IN = {minSpend:'rMinSpend', scaleRoas:'rScale', goodRoas:'rGood', killRoas:'rKill', minPurch:'rMinPurch', maxFreq:'rMaxFreq'};
+function writeRulesToInputs(){ for (var k in RULE_IN) $(RULE_IN[k]).value = RULES[k]; }
+function readRules(){
+  for (var k in RULE_IN){ var v = parseFloat($(RULE_IN[k]).value); RULES[k] = isNaN(v) ? RULE_DEF[k] : v; }
+  try { localStorage.setItem('miz_rules', JSON.stringify(RULES)); } catch(e){}
+}
+function loadRules(){
+  try { var s = JSON.parse(localStorage.getItem('miz_rules') || 'null'); if (s) for (var k in RULE_DEF) if (typeof s[k] === 'number') RULES[k] = s[k]; } catch(e){}
+  writeRulesToInputs();
+}
+function resetRules(){ RULES = Object.assign({}, RULE_DEF); writeRulesToInputs(); readRules(); applyFilters(); }
+
+/* ================= TYPE SELECTOR ================= */
+function syncSeg(){
+  var v = curType();
+  var bs = document.querySelectorAll('#typeSeg button');
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-t') === v);
+  var note = '';
+  if (v === 'Video') note = 'Video ads only – video metrics (3s views, hook rate, hold rate, ThruPlay, watch time) are available';
+  else if (v === 'Static') note = 'Static ads only – video-only metrics are hidden';
+  else note = 'Both Static and Video ads – "Static vs Video" comparison is shown';
+  $('segNote').textContent = note;
+}
+function setType(t){
+  $('fType').value = t;
+  syncSeg();
+  applyFilters();
+}
+function updateSegCounts(){
+  var nv = 0, ns = 0;
+  DATA.rows.forEach(function(r){ if (r.type === 'Video') nv++; else ns++; });
+  $('segAll').textContent = 'Both (' + (nv + ns) + ')';
+  $('segStatic').textContent = 'Static (Ads) (' + ns + ')';
+  $('segVideo').textContent = 'Video (' + nv + ')';
+}
+
+/* ================= TABLES ================= */
+function colOf(t, k){ for (var i = 0; i < t.cols.length; i++) if (t.cols[i].k === k) return t.cols[i]; return null; }
+function hasFilter(f){ return f && ((f.q != null && f.q !== '') || f.min != null || f.max != null); }
+function activeFilterCount(t){ var n = 0; for (var k in t.filters) if (hasFilter(t.filters[k])) n++; return n; }
+function sortBase(s){ return s && s.charAt(0) === 'Δ' ? s.slice(1) : s; }
+
+function fixTableState(t){
+  var keys = {};
+  t.cols.forEach(function(c){ keys[c.k] = 1; });
+  for (var k in t.filters) if (!keys[k]) delete t.filters[k];
+  if (t.sort && !keys[sortBase(t.sort)]){ t.sort = keys[t.defSort] ? t.defSort : null; t.dir = t.defDir; }
+}
+
+function regTable(id, columns, rows, opts){
+  opts = opts || {};
+  var t = TABLES[id];
+  if (!t){ t = TABLES[id] = { sort: opts.sort || null, dir: opts.dir || -1, filters: {} }; }
+  t.defSort = opts.sort || null; t.defDir = opts.dir || -1;
+  t.cols = columns; t.rows = rows; t.file = opts.file || id; t.max = opts.max || 500;
+  fixTableState(t);
+  drawTable(id);
+}
+
+function drawTable(id){
+  var t = TABLES[id], el = $(id);
+  var rows = t.rows.filter(function(r){
+    for (var k in t.filters){
+      var f = t.filters[k], v = r[k];
+      if (f.q != null && f.q !== '' && String(v == null ? '' : v).toLowerCase().indexOf(String(f.q).toLowerCase()) < 0) return false;
+      if (f.min != null && !((v || 0) >= f.min)) return false;
+      if (f.max != null && !((v || 0) <= f.max)) return false;
+    }
+    return true;
+  });
+  if (t.sort){
+    var sk = t.sort, dir = t.dir, isD = sk.charAt(0) === 'Δ', key = isD ? sk.slice(1) : sk;
+    var val = function(r){
+      if (isD){ if (!r.p) return -1e12; var d = chg(r[key], r.p[key]); return d === null ? -1e12 : (d === Infinity ? 1e9 : d); }
+      return r[key];
+    };
+    rows.sort(function(a, b){
+      var x = val(a), y = val(b);
+      if (typeof x === 'string' || typeof y === 'string') return dir * String(x || '').localeCompare(String(y || ''));
+      return dir * ((x || 0) - (y || 0));
+    });
+  }
+  t.view = rows;
+  if (!el) return;
+
+  var nf = activeFilterCount(t);
+  var bar = nf ? '<div class="note">' + nf + ' column filter' + (nf > 1 ? 's' : '') + ' active · <a onclick="clearAllFilters(\'' + id + '\')">Clear all</a></div>' : '';
+  if (!rows.length){ el.innerHTML = bar + '<div class="empty">No data for the current filters</div>'; return; }
+
+  var show = rows.slice(0, t.max);
+  var h = bar + '<table><thead><tr>' + t.cols.map(function(c){
+    var on = (t.sort === c.k) || (t.sort === 'Δ' + c.k);
+    var arrow = on ? (t.dir > 0 ? ' ▲' : ' ▼') + (t.sort.charAt(0) === 'Δ' ? 'Δ' : '') : '';
+    var dot = hasFilter(t.filters[c.k]) ? '<span class="dot"></span>' : '';
+    return '<th class="' + (c.text ? 'l' : 'r') + '" onclick="openMenu(event,\'' + id + '\',\'' + c.k + '\')">' + c.label + arrow + dot + '<span class="chev">▾</span></th>';
+  }).join('') + '</tr></thead><tbody>';
+  show.forEach(function(r){
+    h += '<tr>' + t.cols.map(function(c){
+      var v = r[c.k], inner = c.f(v, r);
+      if (!c.text && r.p && c.cmp !== false && r.p[c.k] != null){
+        inner = '<div>' + inner + '</div><div class="cs">vs ' + (c.pf || c.f)(r.p[c.k], r.p) + ' · ' + deltaBadge(v, r.p[c.k], c.b || 'n') + '</div>';
+      }
+      return '<td class="' + (c.text ? 'l' : 'r') + (c.wrap ? ' wrap' : '') + '" title="' + (c.text ? esc(v) : '') + '">' + inner + '</td>';
+    }).join('') + '</tr>';
+  });
+  h += '</tbody></table>';
+  if (rows.length > t.max) h += '<div class="note">Showing first ' + t.max + ' of ' + rows.length + ' rows. Download includes all rows.</div>';
+  el.innerHTML = h;
+}
+
+/* ================= COLUMN MENU ================= */
+function closeAllMenus(){
+  $('colMenu').style.display = 'none';
+  $('metricMenu').style.display = 'none';
+  $('msPanel').style.display = 'none';
+}
+function openMenu(ev, id, k){
+  ev.stopPropagation();
+  closeAllMenus();
+  var t = TABLES[id], c = colOf(t, k), f = t.filters[k] || {};
+  var m = $('colMenu');
+  var hasP = t.rows.some(function(r){ return r.p; });
+  var h = '<button class="mi" onclick="setSort(\'' + id + '\',\'' + k + '\',1)">▲ Sort Ascending</button>' +
+          '<button class="mi" onclick="setSort(\'' + id + '\',\'' + k + '\',-1)">▼ Sort Descending</button>';
+  if (!c.text && hasP && c.cmp !== false){
+    h += '<button class="mi sm" onclick="setSort(\'' + id + '\',\'Δ' + k + '\',1)">Δ Sort by change % (low → high)</button>' +
+         '<button class="mi sm" onclick="setSort(\'' + id + '\',\'Δ' + k + '\',-1)">Δ Sort by change % (high → low)</button>';
+  }
+  h += '<div class="msep"></div>';
+  if (c.text){
+    h += '<input id="mQ" class="minp full" type="text" placeholder="Contains…" value="' + esc(f.q || '') + '">';
+  } else {
+    h += '<div class="mrow"><input id="mMin" class="minp" type="number" step="any" placeholder="Min" value="' + (f.min != null ? f.min : '') + '">' +
+         '<span>to</span><input id="mMax" class="minp" type="number" step="any" placeholder="Max" value="' + (f.max != null ? f.max : '') + '"></div>';
+  }
+  h += '<button class="mapply" onclick="applyMenu()">Apply Filter</button>';
+  if (hasFilter(f)) h += '<button class="mclear" onclick="clearColFilter()">Clear filter on this column</button>';
+  m.innerHTML = h;
+  MENU = {id: id, k: k};
+  m.style.display = 'block';
+  var r = ev.currentTarget.getBoundingClientRect();
+  var left = Math.max(8, Math.min(r.left, window.innerWidth - m.offsetWidth - 8));
+  var top = r.bottom + 4;
+  if (top + m.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - m.offsetHeight - 4);
+  m.style.left = left + 'px'; m.style.top = top + 'px';
+  var first = $('mQ') || $('mMin'); if (first) first.focus();
+}
+function closeMenu(){ $('colMenu').style.display = 'none'; }
+function setSort(id, k, dir){ var t = TABLES[id]; t.sort = k; t.dir = dir; closeMenu(); drawTable(id); }
+function applyMenu(){
+  var t = TABLES[MENU.id], k = MENU.k, c = colOf(t, k), f = {};
+  if (c.text){
+    var q = $('mQ').value.trim();
+    if (q) f.q = q;
+  } else {
+    var mn = parseFloat($('mMin').value), mx = parseFloat($('mMax').value);
+    if (!isNaN(mn)) f.min = mn;
+    if (!isNaN(mx)) f.max = mx;
+  }
+  if (hasFilter(f)) t.filters[k] = f; else delete t.filters[k];
+  closeMenu(); drawTable(MENU.id);
+}
+function clearColFilter(){ var t = TABLES[MENU.id]; delete t.filters[MENU.k]; closeMenu(); drawTable(MENU.id); }
+function clearAllFilters(id){ TABLES[id].filters = {}; drawTable(id); }
+
+/* ================= DOWNLOAD ================= */
+function csvCell(v, isId){
+  if (v == null) v = '';
+  if (typeof v === 'number') v = Math.round(v * 10000) / 10000;
+  var s = String(v);
+  if (isId && s) s = '="' + s + '"';
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function downloadTable(id){
+  var t = TABLES[id];
+  if (!t || !t.view || !t.view.length){ toast('Nothing to download'); return; }
+  var hasP = t.view.some(function(r){ return r.p; });
+  var heads = [], gets = [], ids = [];
+  t.cols.forEach(function(c){
+    heads.push(c.label); gets.push(function(r){ return r[c.k]; }); ids.push(!!c.idcol);
+    if (hasP && !c.text && c.cmp !== false){
+      heads.push(c.label + ' (prev)'); gets.push(function(r){ return r.p ? r.p[c.k] : ''; }); ids.push(false);
+      heads.push(c.label + ' change %'); gets.push(function(r){
+        if (!r.p) return '';
+        var d = chg(r[c.k], r.p[c.k]);
+        return d === null ? '' : (d === Infinity ? 'new' : Math.round(d * 100) / 100);
+      }); ids.push(false);
+    }
+  });
+  var lines = [heads.map(function(x){ return csvCell(x); }).join(',')];
+  t.view.forEach(function(r){ lines.push(gets.map(function(g, i){ return csvCell(g(r), ids[i]); }).join(',')); });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv;charset=utf-8;'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  var tp = curType() ? '_' + curType().toLowerCase() : '';
+  a.download = t.file + tp + '_' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  toast('Downloading ' + a.download);
+}
+
+/* ================= CAMPAIGN MULTI-SELECT (global) ================= */
+function buildCamps(){
+  var m = {};
+  DATA.rows.forEach(function(r){
+    var sp = 0, a = r.d[K.spend];
+    for (var w = 0; w < a.length; w++) sp += a[w] || 0;
+    var g = m[r.ck];
+    if (!g) g = m[r.ck] = {ck:r.ck, cid:r.cid, name:r.cname, ads:0, spend:0, ms:-1};
+    g.ads++; g.spend += sp;
+    if (sp > g.ms){ g.ms = sp; g.name = r.cname; }
+  });
+  CAMPS = Object.keys(m).map(function(k){ return m[k]; }).sort(function(a, b){ return b.spend - a.spend; });
+  var cnt = {};
+  CAMPS.forEach(function(c){ cnt[c.name] = (cnt[c.name] || 0) + 1; });
+  CAMPS.forEach(function(c){ c.label = cnt[c.name] > 1 ? c.name + ' · ' + String(c.cid).slice(-4) : c.name; });
+}
+function buildStatuses(){
+  var m = {};
+  DATA.rows.forEach(function(r){ m[r.est] = (m[r.est] || 0) + 1; });
+  STATUSES = Object.keys(m).sort(function(a, b){
+    if (a === 'ACTIVE') return -1; if (b === 'ACTIVE') return 1;
+    return m[b] - m[a];
+  });
+  $('fStatus').innerHTML = '<option value="">All statuses</option>' + STATUSES.map(function(st){
+    return '<option value="' + esc(st) + '">' + esc(statusLabel(st)) + ' (' + m[st] + ')</option>';
+  }).join('');
+}
+function campMatch(c, q){ return !q || c.label.toLowerCase().indexOf(q) >= 0 || String(c.cid).indexOf(q) >= 0; }
+function renderCampList(){
+  var q = $('msSearch').value.trim().toLowerCase(), h = '';
+  CAMPS.forEach(function(c){
+    if (!campMatch(c, q)) return;
+    h += '<label class="msi"><input type="checkbox" data-c="' + esc(c.ck) + '"' + (CAMPSEL[c.ck] ? ' checked' : '') + '>' +
+         '<span class="msn" title="' + esc(c.label) + '">' + esc(c.label) + '</span><small>' + c.ads + ' ads · ' + money0(c.spend) + '</small></label>';
+  });
+  $('msList').innerHTML = h || '<div class="empty">No campaign matches</div>';
+}
+function updateCampBtn(){
+  var ks = Object.keys(CAMPSEL), b = $('msBtn');
+  if (!ks.length) b.textContent = 'All campaigns ▾';
+  else if (ks.length === 1){
+    var c = CAMPS.filter(function(x){ return x.ck === ks[0]; })[0];
+    b.textContent = (c ? c.label : '1 campaign') + ' ▾';
+  } else b.textContent = ks.length + ' campaigns selected ▾';
+}
+function bindCampSelect(){
+  $('msBtn').addEventListener('click', function(){
+    var p = $('msPanel'), open = p.style.display !== 'none';
+    closeAllMenus();
+    if (!open){ p.style.display = 'block'; renderCampList(); $('msSearch').focus(); }
+  });
+  $('msSearch').addEventListener('input', renderCampList);
+  $('msList').addEventListener('change', function(e){
+    var ck = e.target.getAttribute('data-c');
+    if (ck == null) return;
+    if (e.target.checked) CAMPSEL[ck] = true; else delete CAMPSEL[ck];
+    updateCampBtn(); applyDebounced();
+  });
+  $('msAll').addEventListener('click', function(){
+    var q = $('msSearch').value.trim().toLowerCase();
+    CAMPS.forEach(function(c){ if (campMatch(c, q)) CAMPSEL[c.ck] = true; });
+    renderCampList(); updateCampBtn(); applyFilters();
+  });
+  $('msNone').addEventListener('click', function(){
+    CAMPSEL = {}; renderCampList(); updateCampBtn(); applyFilters();
+  });
+}
+
+/* ================= GLOBAL FILTERS ================= */
+function computeCompare(){
+  var mode = $('fCmp').value, n = W1 - W0 + 1;
+  CMP = {on:false, P0:0, P1:0, label:'', warn:''};
+  var cc = document.querySelectorAll('.cmpc');
+  for (var i = 0; i < cc.length; i++) cc[i].style.display = mode === 'custom' ? 'flex' : 'none';
+  if (mode === 'prev'){
+    var p1 = W0 - 1, p0 = W0 - n;
+    if (p1 >= 0){
+      if (p0 < 0){ p0 = 0; CMP.warn = 'Only ' + (p1 - p0 + 1) + ' earlier week(s) exist (selected range is ' + n + ') – totals are not like-for-like.'; }
+      CMP.on = true; CMP.P0 = p0; CMP.P1 = p1;
+    } else CMP.warn = 'No earlier week available to compare with the selected range.';
+  } else if (mode === 'custom'){
+    var a = +$('fCmpFrom').value, b = +$('fCmpTo').value;
+    if (a > b){ var tmp = a; a = b; b = tmp; $('fCmpFrom').value = a; $('fCmpTo').value = b; }
+    CMP.on = true; CMP.P0 = a; CMP.P1 = b;
+    if ((b - a + 1) !== n) CMP.warn = 'Compared periods have different lengths (' + n + ' vs ' + (b - a + 1) + ' weeks) – totals are not like-for-like.';
+  }
+  if (CMP.on) CMP.label = DATA.weeks[CMP.P0] + (CMP.P0 === CMP.P1 ? '' : ' → ' + DATA.weeks[CMP.P1]);
+}
+
+function applyFilters(){
+  if (!DATA) return;
+  readRules();
+  var w0 = +$('fFrom').value, w1 = +$('fTo').value;
+  if (w0 > w1){ var tmp = w0; w0 = w1; w1 = tmp; $('fFrom').value = w0; $('fTo').value = w1; }
+  W0 = w0; W1 = w1;
+  computeCompare();
+  var type = curType(), status = $('fStatus').value, q = $('fSearch').value.trim().toLowerCase();
+  var anySel = Object.keys(CAMPSEL).length > 0;
+  var minSpend = parseFloat($('fMinSpend').value) || 0, minRoas = parseFloat($('fMinRoas').value);
+  var pf = $('fPurch').value, spendOnly = $('fSpendOnly').checked;
+  ALLS = []; SC = []; ST = [];
+  DATA.rows.forEach(function(r){
+    // structural filters: campaigns, type, status, search  -> decide the SCOPE
+    if (anySel && !CAMPSEL[r.ck]) return;
+    if (type && r.type !== type) return;
+    if (status && r.est !== status) return;
+    if (q && r.id.toLowerCase().indexOf(q) < 0 && r.name.toLowerCase().indexOf(q) < 0 && r.cname.toLowerCase().indexOf(q) < 0) return;
+    var s = rowSum(r, w0, w1);
+    var p = CMP.on ? rowSum(r, CMP.P0, CMP.P1) : null;
+    s.row = r; s.id = r.id; s.name = r.name; s.cid = r.cid; s.cname = r.cname; s.type = r.type; s.est = r.est; s.cst = r.cst; s.p = p;
+    s.active = s.spend > 0 || !!(p && p.spend > 0);
+    judge(s);
+    ALLS.push(s);
+    if (s.active) SC.push(s);
+    // ad-level filters only narrow the AD LISTS
+    if (spendOnly && !s.active) return;
+    if (s.spend < minSpend) return;
+    if (!isNaN(minRoas) && s.roas < minRoas) return;
+    if (pf === 'with' && s.purchases <= 0) return;
+    if (pf === 'none' && s.purchases > 0) return;
+    ST.push(s);
+  });
+  renderAll();
+}
+function applyDebounced(){ clearTimeout(timer); timer = setTimeout(applyFilters, 250); }
+function resetFilters(){
+  $('fType').value = ''; syncSeg();
+  CAMPSEL = {}; $('msSearch').value = ''; updateCampBtn();
+  $('fStatus').value = '';
+  $('fSearch').value = ''; $('fPreset').value = 'all';
+  $('fFrom').value = 0; $('fTo').value = DATA.weeks.length - 1;
+  $('fCmp').value = 'prev'; $('fCmpFrom').value = 0; $('fCmpTo').value = Math.max(0, DATA.weeks.length - 2);
+  $('fMinSpend').value = ''; $('fMinRoas').value = ''; $('fPurch').value = ''; $('fSpendOnly').checked = true;
+  TABLES = {};
+  initSec(); buildSecBars();
+  applyFilters();
+}
+function onPreset(){
+  var v = $('fPreset').value, n = DATA.weeks.length;
+  if (!v) return;
+  $('fTo').value = n - 1;
+  $('fFrom').value = v === 'all' ? 0 : Math.max(0, n - parseInt(v, 10));
+  applyFilters();
+}
+function setupFilters(){
+  buildCamps(); CAMPSEL = {}; $('msSearch').value = ''; updateCampBtn();
+  buildStatuses();
+  var opts = DATA.weeks.map(function(w, i){ return '<option value="' + i + '">' + esc(w) + '</option>'; }).join('');
+  ['fFrom','fTo','fCmpFrom','fCmpTo'].forEach(function(id){ $(id).innerHTML = opts; });
+  var n = DATA.weeks.length;
+  $('fFrom').value = 0; $('fTo').value = n - 1; $('fPreset').value = 'all';
+  $('fCmp').value = 'prev'; $('fCmpFrom').value = 0; $('fCmpTo').value = Math.max(0, n - 2);
+  $('fType').value = ''; syncSeg(); updateSegCounts();
+  initSec(); buildSecBars();
+}
+var BOUND = false;
+function bindFilters(){
+  if (BOUND) return; BOUND = true;
+  ['fPurch','fSpendOnly','fStatus','fFrom','fTo','fCmp','fCmpFrom','fCmpTo','topN'].forEach(function(id){
+    $(id).addEventListener('change', function(){
+      if (id === 'fFrom' || id === 'fTo') $('fPreset').value = '';
+      if (id === 'topN'){ renderDecision(TOTAL); return; }
+      applyFilters();
+    });
+  });
+  ['fSearch','fMinSpend','fMinRoas'].forEach(function(id){ $(id).addEventListener('input', applyDebounced); });
+  Object.keys(RULE_IN).forEach(function(k){ $(RULE_IN[k]).addEventListener('change', applyFilters); });
+  $('fPreset').addEventListener('change', onPreset);
+
+  var segBtns = document.querySelectorAll('#typeSeg button');
+  for (var i = 0; i < segBtns.length; i++){
+    (function(b){ b.addEventListener('click', function(){ setType(b.getAttribute('data-t')); }); })(segBtns[i]);
+  }
+  bindCampSelect();
+
+  // section filter bars (group by + filters in every section)
+  document.addEventListener('input', onSecInput);
+  document.addEventListener('change', onSecInput);
+
+  document.addEventListener('click', function(e){
+    if (!$('colMenu').contains(e.target)) $('colMenu').style.display = 'none';
+    if (!$('metricMenu').contains(e.target)) $('metricMenu').style.display = 'none';
+    if (!$('msWrap').contains(e.target)) $('msPanel').style.display = 'none';
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeAllMenus();
+    if (e.key === 'Enter' && $('colMenu').style.display === 'block' && $('colMenu').contains(document.activeElement)) applyMenu();
+  });
+  window.addEventListener('scroll', function(e){
+    var tg = e.target;
+    if (tg && tg.nodeType === 1 && ($('colMenu').contains(tg) || $('metricMenu').contains(tg) || $('msPanel').contains(tg))) return;
+    $('colMenu').style.display = 'none'; $('metricMenu').style.display = 'none';
+  }, true);
+  window.addEventListener('resize', closeAllMenus);
+}
+
+/* ================= RENDER ================= */
+function renderAll(){
+  var T = curType();
+  var total = totalOf(SC);
+  TOTAL = total;
+  GR = {scale:[], good:[], watch:[], fix:[], kill:[]};
+  ST.forEach(function(s){ GR[s.verdict].push(s); });
+
+  $('sVideo').style.display = T === 'Static' ? 'none' : '';
+  $('sType').style.display = T === '' ? '' : 'none';
+
+  var info = '<b>' + SC.length + ' ' + (T ? esc(T) + ' ' : '') + 'ads</b> in scope';
+  if ($('fStatus').value) info += ' · status <b>' + esc(statusLabel($('fStatus').value)) + '</b>';
+  if (ST.length !== SC.length) info += ' · <b>' + ST.length + '</b> shown in ad lists after Min spend / ROAS / Purchases filters';
+  info += ' · period <b>' + esc(DATA.weeks[W0]) + (W0 === W1 ? '' : ' → ' + esc(DATA.weeks[W1])) + '</b>';
+  if (CMP.on) info += ' · compared with <b>' + esc(CMP.label) + '</b> (all ads in scope, both periods)';
+  info += ' · Reach is the sum of weekly reach (approximate). Every section also has its own Group by + filters.';
+  if (CMP.warn) info += '<br><span style="color:var(--warn)">⚠ ' + esc(CMP.warn) + '</span>';
+  $('countInfo').innerHTML = info;
+
+  var fk = secFilter('tblKpi', SC);
+  renderKpis(totalOf(fk), fk);
+  renderInsightsF();
+  renderDecision(total);
+  renderWeekly();
+  var ff = secFilter('tblFunnel', SC);
+  renderFunnel(totalOf(ff), ff);
+  renderAds();
+  renderCampaigns();
+  renderTypes();
+  renderVideo();
+}
+
+/* ---- KPIs ---- */
+var KP = [
+  ['Spend','spend',money0,'n'],['Purchase value','value',money0,'up'],['ROAS','roas',xf,'up'],['Purchases','purchases',nf0,'up'],
+  ['CPA','cpa',money2,'down'],['AOV','aov',money0,'up'],['Impressions','impressions',nf0,'up'],['Reach','reach',nf0,'up'],
+  ['Frequency','freq',nf2,'n'],['Clicks','clicks',nf0,'up'],['Link clicks','linkClicks',nf0,'up'],['CTR','ctr',pct,'up'],
+  ['CPC','cpc',money2,'down'],['CPM','cpm',money2,'down'],['Landing page views','lpv',nf0,'up'],['Add to cart','atc',nf0,'up'],
+  ['Initiated checkouts','ic',nf0,'up'],['Conversion rate','cvr',pct,'up'],['Hook rate','hook',pct,'up'],['Hold rate','hold',pct,'up'],
+  ['Avg watch time','wt',sec,'up']
+];
+var KGC = ['spend','value','roas','purchases','cpa','aov','impressions','ctr','cpc','cpm','atc','cvr'];
+function renderKpis(t, fl){
+  var T = curType(), p = t.p, g = SECST.tblKpi.g;
+  var list = KP.filter(function(x){ return !(T === 'Static' && (x[1] === 'hook' || x[1] === 'hold' || x[1] === 'wt')); });
+  if (T === 'Video') list = list.concat([['Video views','v',nf0,'up'],['3-sec video views','v3',nf0,'up'],['ThruPlay views','thru',nf0,'up']]);
+  $('kpiSub').textContent = (T ? T + ' ads · ' : 'Static + Video ads · ') + (p ? 'current period vs ' + CMP.label : 'comparison is off') + (g ? ' · grouped by ' + GLAB[g].toLowerCase() + ' below' : '');
+  $('kpis').innerHTML = list.map(function(x){
+    var k = x[1], val = k === 'roas' ? roasF(t[k]) : x[2](t[k]);
+    var sub = p ? '<div class="ks">vs ' + x[2](p[k]) + ' ' + deltaBadge(t[k], p[k], x[3]) + '</div>' : '';
+    return '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + val + '</div>' + sub + '</div>';
+  }).join('');
+  var rows = list.map(function(x){ var k = x[1]; return {metric:x[0], value:t[k], prev:p ? p[k] : null, chg:p ? chgNum(t[k], p[k]) : null}; });
+  var cs = [{k:'metric',label:'Metric',f:esc,text:true},{k:'value',label:'Current',f:nf2}];
+  if (p){
+    cs.push({k:'prev',label:'Previous',f:function(v){ return v == null ? '' : nf2(v); }});
+    cs.push({k:'chg',label:'Change %',f:function(v){ return v == null ? 'new / –' : nf2(v) + '%'; }});
+  }
+  $('tblKpi').style.display = g ? '' : 'none';
+  if (g) regTable('tblKpi', colsA(GLEAD[g].concat(KGC)), secGroup('tblKpi', fl), {file:'kpis_by_' + g, sort: isPer('tblKpi') ? null : 'spend', dir:-1});
+  else regTable('tblKpi', cs, rows, {file:'kpis'});
+}
+
+/* ---- Insights (section filters applied by narrowing the scope temporarily) ---- */
+function renderInsightsF(){
+  var oSC = SC, oST = ST, oGR = GR;
+  SC = secFilter('tblIns', SC); ST = secFilter('tblIns', ST);
+  GR = {scale:[], good:[], watch:[], fix:[], kill:[]};
+  ST.forEach(function(s){ GR[s.verdict].push(s); });
+  try { renderInsights(totalOf(SC)); }
+  finally { SC = oSC; ST = oST; GR = oGR; }
+}
+function renderInsights(t){
+  var R = RULES, items = [], p = t.p;
+  var typeRows = groupBy(SC, function(s){ return s.type; }, function(g, s){ g.type = s.type; });
+  var vid = typeRows.filter(function(g){ return g.type === 'Video'; })[0];
+  var sta = typeRows.filter(function(g){ return g.type === 'Static'; })[0];
+
+  items.push(['📊', 'Overall ROAS <b>' + xf(t.roas) + '</b> on <b>' + money0(t.spend) + '</b> spend → <b>' + nf0(t.purchases) + '</b> purchases, CPA <b>' + money0(t.cpa) + '</b>.' +
+    (p ? ' Vs previous: spend ' + deltaBadge(t.spend, p.spend, 'n') + ', ROAS ' + deltaBadge(t.roas, p.roas, 'up') + ', purchases ' + deltaBadge(t.purchases, p.purchases, 'up') + '.' : '')]);
+
+  var cand = ST.filter(function(s){ return s.spend >= R.minSpend && s.purchases >= 1; }).sort(function(a, b){ return b.roas - a.roas; });
+  if (cand[0]){
+    var b = cand[0];
+    items.push(['🏆', 'Best ad: <b>' + esc(b.name) + '</b> (ID ' + esc(b.id) + ', ' + b.type + ', ' + esc(statusLabel(b.est)) + ') – ROAS <b>' + xf(b.roas) + '</b>, ' + money0(b.spend) + ' spend, ' + nf0(b.purchases) + ' purchases. Verdict: ' + verdictBadge(b.vlabel) + '.']);
+  }
+
+  if (GR.scale.length){
+    var sc = sumOf(GR.scale);
+    var scOff = GR.scale.filter(function(s){ return s.est !== 'ACTIVE'; }).length;
+    items.push(['🚀', '<b>' + GR.scale.length + ' ads</b> are ready to scale (ROAS ≥ ' + xf(R.scaleRoas) + ', ≥ ' + R.minPurch + ' purchases). They return ' + money0(sc.value) + ' on ' + money0(sc.spend) + ' (ROAS ' + xf(sc.roas) + '). Raise their budgets 20–30% every 2–3 days.' +
+      (scOff ? ' <b>' + scOff + '</b> of them are not Active right now – consider turning them back on.' : '')]);
+  } else {
+    items.push(['🚀', 'No ad meets the scale rule right now (ROAS ≥ ' + xf(R.scaleRoas) + ' with ≥ ' + R.minPurch + ' purchases). Check ✅ Good ads – they may need a few more purchases to confirm.']);
+  }
+
+  if (GR.kill.length){
+    var kl = sumOf(GR.kill), share = t.spend > 0 ? kl.spend / t.spend * 100 : 0;
+    items.push(['☠', '<b>' + money0(kl.spend) + '</b> (' + pct(share) + ' of spend) is going into <b>' + GR.kill.length + ' ads to kill</b>, returning only ' + money0(kl.value) + '. Pause them and move that budget to 🚀 Scale ads.']);
+    var killOn = GR.kill.filter(function(s){ return s.est === 'ACTIVE'; });
+    if (killOn.length){
+      var ko = sumOf(killOn);
+      items.push(['⏸', '<b>' + killOn.length + ' Kill ads are still Active</b> (' + money0(ko.spend) + ' spent, ROAS ' + xf(ko.roas) + '). Pause these first – filter Status = Active and Verdict = Kill in any section to list them.']);
+    }
+  } else {
+    items.push(['☠', 'No ads qualify for Kill with the current rules – no obvious wasted spend.']);
+  }
+
+  if (vid && sta && vid.spend > 0 && sta.spend > 0){
+    var win = vid.roas >= sta.roas ? 'Video' : 'Static', lose = win === 'Video' ? 'Static' : 'Video';
+    var wr = win === 'Video' ? vid : sta, lr = win === 'Video' ? sta : vid;
+    var diff = lr.roas > 0 ? (wr.roas - lr.roas) / lr.roas * 100 : 0;
+    items.push(['🎯', '<b>' + win + '</b> is winning: ROAS ' + xf(wr.roas) + ' vs ' + lose + ' ' + xf(lr.roas) + (lr.roas > 0 ? ' (' + Math.round(diff) + '% better)' : '') + '. ' + win + ' takes ' + pct(t.spend > 0 ? wr.spend / t.spend * 100 : 0) + ' of spend – consider shifting more budget there.']);
+  }
+
+  var camps = groupBy(SC, function(s){ return s.row.ck; }, function(g, s){ g.cname = s.cname; }).filter(function(g){ return g.spend >= R.minSpend; }).sort(function(a, b){ return b.roas - a.roas; });
+  if (camps.length > 1){
+    var cb = camps[0], cw = camps[camps.length - 1];
+    items.push(['📣', 'Best campaign: <b>' + esc(cb.cname) + '</b> (ROAS ' + xf(cb.roas) + '). Weakest: <b>' + esc(cw.cname) + '</b> (ROAS ' + xf(cw.roas) + ', ' + money0(cw.spend) + ' spend).']);
+  } else if (camps.length === 1){
+    items.push(['📣', 'Campaign <b>' + esc(camps[0].cname) + '</b>: ROAS ' + xf(camps[0].roas) + ' on ' + money0(camps[0].spend) + '.']);
+  }
+
+  var fat = ST.filter(function(s){ return s.spend >= R.minSpend && s.freq >= R.maxFreq; });
+  if (fat.length) items.push(['🔁', '<b>' + fat.length + ' ads</b> have frequency ≥ ' + nf2(R.maxFreq) + ' – audience fatigue risk. Refresh creatives or widen the audience.']);
+
+  if (vid && vid.impressions > 0){
+    items.push(['🪝', 'Video hook rate <b>' + pct(vid.hook) + '</b> (3-sec views ÷ impressions)' + (vid.hook < 25 ? ' – on the low side, the first 3 seconds are not stopping the scroll; test new openings.' : ' – healthy.') + ' Hold rate ' + pct(vid.hold) + '.']);
+  }
+
+  var steps = [
+    ['Link click → Landing page view', t.linkClicks > 0 ? t.lpv / t.linkClicks : null, 0.7],
+    ['Landing page → Add to cart', t.lpv > 0 ? t.atc / t.lpv : null, 0.06],
+    ['Add to cart → Checkout', t.atc > 0 ? t.ic / t.atc : null, 0.4],
+    ['Checkout → Purchase', t.ic > 0 ? t.purchases / t.ic : null, 0.3]
+  ].filter(function(x){ return x[1] != null; }).sort(function(a, b){ return a[1] / a[2] - b[1] / b[2]; });
+  if (steps.length) items.push(['🧭', 'Weakest funnel step vs a typical e-commerce benchmark: <b>' + steps[0][0] + '</b> at ' + pct(steps[0][1] * 100) + ' (benchmark ~' + Math.round(steps[0][2] * 100) + '%).']);
+
+  if (CMP.on){
+    var mv = ST.filter(function(s){ return s.p && s.p.spend >= R.minSpend && s.spend >= R.minSpend && s.p.roas > 0; })
+               .map(function(s){ return {s:s, d:(s.roas - s.p.roas) / s.p.roas * 100}; }).sort(function(a, b){ return b.d - a.d; });
+    if (mv.length > 1){
+      var up = mv[0], dn = mv[mv.length - 1];
+      items.push(['📈', 'Biggest riser: <b>' + esc(up.s.name) + '</b> (ROAS ' + xf(up.s.p.roas) + ' → ' + xf(up.s.roas) + '). Biggest decliner: <b>' + esc(dn.s.name) + '</b> (ROAS ' + xf(dn.s.p.roas) + ' → ' + xf(dn.s.roas) + ').']);
+    }
+  }
+
+  $('insList').innerHTML = items.map(function(x){ return '<li><span class="ic">' + x[0] + '</span>' + x[1] + '</li>'; }).join('');
+  regTable('tblIns', [{k:'insight',label:'Insight',f:esc,text:true,wrap:true}], items.map(function(x){ return {insight:strip(x[1])}; }), {file:'insights'});
+}
+
+/* ---- Decision center ---- */
+function setDec(k){ DEC = k; delete TABLES['tblDecision']; renderDecision(TOTAL); }
+function decBanner(sel, list, total){
+  if (!list.length) return 'No ads in this group for the current filters.';
+  var R = RULES, a = sumOf(list), share = total.spend > 0 ? a.spend / total.spend * 100 : 0;
+  var base = '<b>' + list.length + ' ads</b> · spend ' + money0(a.spend) + ' (' + pct(share) + ' of total) · revenue ' + money0(a.value) + ' · ROAS ' + xf(a.roas) + '. ';
+  var kill = sumOf(GR.kill);
+  if (sel === 'best') return base + 'These are your profitable ads (ROAS ≥ ' + xf(R.goodRoas) + '). Start scaling from the 🚀 ones at the top; keep ✅ ones running.';
+  if (sel === 'scale') return base + 'Increase budget 20–30% every 2–3 days (bigger jumps can reset learning).' + (GR.kill.length ? ' Fund it by pausing the ☠ Kill ads – that frees ' + money0(kill.spend) + ' per period.' : '');
+  if (sel === 'good') return base + 'Profitable but not yet proven enough to scale hard – keep them running and scale +10–15%, or wait for more purchases.';
+  if (sel === 'watch') return base + 'Too early to judge (spend below ' + money0(R.minSpend) + ' or no spend). Let them gather data; do not scale or kill yet.';
+  if (sel === 'fix') return base + 'Not clearly bad, not profitable. The action column shows the likely leak (creative, landing page or checkout). Fix or refresh before spending more.';
+  if (sel === 'kill'){
+    var on = list.filter(function(s){ return s.est === 'ACTIVE'; }).length;
+    return base + '<b>This spend has no return.</b> Pause these ads and move the budget to 🚀 Scale ads.' + (on ? ' <b>' + on + '</b> of them are still Active.' : '');
+  }
+  return base;
+}
+function renderDecision(total){
+  var T = curType();
+  var cards = [
+    ['best','🏆','Best (Scale + Good)',GR.scale.concat(GR.good)],
+    ['scale','🚀','Scale',GR.scale],['good','✅','Good',GR.good],
+    ['watch','👀','Watch',GR.watch],['fix','🔧','Fix',GR.fix],['kill','☠','Kill',GR.kill]
+  ];
+  $('vcs').innerHTML = cards.map(function(c){
+    var a = sumOf(c[3]), share = total.spend > 0 ? a.spend / total.spend * 100 : 0;
+    return '<div class="vc' + (DEC === c[0] ? ' on' : '') + '" onclick="setDec(\'' + c[0] + '\')"><div class="vt">' + c[1] + ' ' + c[2] + '</div><div class="vn">' + c[3].length + ' ads</div>' +
+           '<div class="vs">' + money0(a.spend) + ' · ' + pct(share) + ' of spend</div><div class="vs">ROAS ' + xf(a.roas) + '</div></div>';
+  }).join('');
+  var list = DEC === 'best' ? GR.scale.concat(GR.good) : GR[DEC];
+  var fl = secFilter('tblDecision', list);
+  $('decBanner').innerHTML = decBanner(DEC, fl, total);
+  var g = SECST.tblDecision.g;
+  var rows = secGroup('tblDecision', fl);
+  var sortKey = isPer('tblDecision') ? null : ((DEC === 'best' || DEC === 'scale' || DEC === 'good') ? 'roas' : 'spend');
+  var n = parseInt($('topN').value, 10) || 10;
+  var dc;
+  if (!g){
+    dc = ['id','name','type','est','cname','vlabel','spend','purchases','value','roas','cpa','ctr'];
+    if (T === 'Video') dc.push('hook','hold');
+    dc.push('cvr','freq','action');
+  } else {
+    dc = GLEAD[g].slice();
+    if (g === 'campaign' || g === 'name') dc.push('vlabel');
+    dc.push('spend','purchases','value','roas','cpa','ctr');
+    if (T === 'Video') dc.push('hook','hold');
+    dc.push('cvr','freq');
+    if (g === 'campaign' || g === 'name') dc.push('action');
+  }
+  regTable('tblDecision', colsA(dc), rows, {file:'ad_decision_' + DEC + (g ? '_by_' + g : ''), sort:sortKey, dir:-1, max:n});
+}
+
+/* ---- Weekly ---- */
+function chartLab(x){
+  var g = SECST.tblWeekly.g;
+  return g === 'campaign' ? x.cname : g === 'type' ? x.type : g === 'status' ? statusLabel(x.est) : g === 'verdict' ? x.vlabel : g === 'name' ? x.name : x.week;
+}
+function renderWeekly(){
+  var fl = secFilter('tblWeekly', SC);
+  var rows = secGroup('tblWeekly', fl);
+  LASTWS = rows;
+  var g = SECST.tblWeekly.g;
+  regTable('tblWeekly', tblCols('tblWeekly'), rows, {file:'weekly_trend_by_' + g, sort: isPer('tblWeekly') ? null : 'spend', dir:-1});
+  $('weeklyNote').textContent = (CMP.on && isPer('tblWeekly')) ? 'Each ' + g + ' is compared with the ' + g + ' before it. Dashed lines in the chart show the previous ' + g + '.' : '';
+  drawChart();
+}
+function drawChart(){
+  var ws = LASTWS;
+  if (typeof Chart === 'undefined'){ $('chartMsg').textContent = 'Chart library could not load (table below still works).'; return; }
+  $('chartMsg').textContent = '';
+  if (chart) chart.destroy();
+  var cs = getComputedStyle(document.documentElement);
+  var mut = cs.getPropertyValue('--mut').trim() || '#999', line = cs.getPropertyValue('--line').trim() || '#333';
+  var accent = cs.getPropertyValue('--accent').trim() || '#e0698f', good = cs.getPropertyValue('--good').trim() || '#34d399';
+  Chart.defaults.color = mut;
+  var ds = [
+    {type:'bar', label:'Spend (₹)', data: ws.map(function(x){ return x.spend; }), backgroundColor: accent, yAxisID:'y'},
+    {type:'bar', label:'Purchase value (₹)', data: ws.map(function(x){ return x.value; }), backgroundColor: good, yAxisID:'y'},
+    {type:'line', label:'ROAS', data: ws.map(function(x){ return x.roas; }), borderColor:'#f59e0b', backgroundColor:'#f59e0b', tension:.3, yAxisID:'y1'}
+  ];
+  if (CMP.on && isPer('tblWeekly')){
+    ds.push({type:'line', label:'Previous spend (₹)', data: ws.map(function(x){ return x.p ? x.p.spend : null; }), borderColor: accent, borderDash:[6,4], pointRadius:0, tension:.3, yAxisID:'y'});
+    ds.push({type:'line', label:'Previous ROAS', data: ws.map(function(x){ return x.p ? x.p.roas : null; }), borderColor:'#f59e0b', borderDash:[6,4], pointRadius:0, tension:.3, yAxisID:'y1'});
+  }
+  chart = new Chart($('chartWeekly'), {
+    type: 'bar',
+    data: { labels: ws.map(chartLab), datasets: ds },
+    options: { responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      scales: {
+        x:{grid:{color:line}},
+        y:{beginAtZero:true, grid:{color:line}, title:{display:true, text:'₹'}},
+        y1:{position:'right', beginAtZero:true, grid:{drawOnChartArea:false}, title:{display:true, text:'ROAS'}}
+      } }
+  });
+}
+
+/* ---- Funnel ---- */
+var FGC = ['impressions','linkClicks','lpv','atc','ic','purchases','ctr','cvr'];
+function renderFunnel(t, fl){
+  var p = t.p, g = SECST.tblFunnel.g;
+  var def = [['Impressions','impressions'],['Link clicks','linkClicks'],['Landing page views','lpv'],['Add to cart','atc'],['Initiated checkouts','ic'],['Purchases','purchases']];
+  var rows = [], h = '';
+  def.forEach(function(d, i){
+    var cur = t[d[1]], prevStage = i ? t[def[i-1][1]] : 0;
+    var pPrev = i ? (prevStage > 0 ? cur / prevStage * 100 : 0) : 100;
+    var pTop = t.impressions > 0 ? cur / t.impressions * 100 : 0;
+    var pc = p ? p[d[1]] : null;
+    rows.push({stage:d[0], count:cur, pPrev:pPrev, pTop:pTop, prev:pc, chg:pc != null ? chgNum(cur, pc) : null});
+    h += '<div class="fr"><div><b>' + d[0] + '</b></div><div class="fbar"><div style="width:' + Math.max(Math.min(pPrev, 100), 1.5) + '%"></div></div>' +
+         '<div class="n"><b>' + nf0(cur) + '</b> · ' + (i ? pct(pPrev) + ' of previous · ' : '') + pct(pTop) + ' of impressions' +
+         (p ? ' · vs ' + nf0(pc) + ' ' + deltaBadge(cur, pc, 'up') : '') + '</div></div>';
+  });
+  $('funnelBox').innerHTML = h;
+  var cs = [{k:'stage',label:'Stage',f:esc,text:true},{k:'count',label:'Count',f:nf0},{k:'pPrev',label:'% of previous',f:pct},{k:'pTop',label:'% of impressions',f:pct}];
+  if (p){
+    cs.push({k:'prev',label:'Previous count',f:function(v){ return v == null ? '' : nf0(v); }});
+    cs.push({k:'chg',label:'Change %',f:function(v){ return v == null ? 'new / –' : nf2(v) + '%'; }});
+  }
+  $('tblFunnel').style.display = g ? '' : 'none';
+  if (g) regTable('tblFunnel', colsA(GLEAD[g].concat(FGC)), secGroup('tblFunnel', fl), {file:'funnel_by_' + g, sort: isPer('tblFunnel') ? null : 'spend', dir:-1});
+  else regTable('tblFunnel', cs, rows, {file:'funnel'});
+}
+
+/* ---- Ads (one row per Ad ID, or grouped) ---- */
+function renderAds(){
+  var rows = secGroup('tblAds', secFilter('tblAds', ST)), g = SECST.tblAds.g;
+  regTable('tblAds', tblCols('tblAds'), rows, {file:'ad_performance' + (g ? '_by_' + g : ''), sort: isPer('tblAds') ? null : 'spend', dir:-1});
+}
+
+/* ---- Campaigns ---- */
+function renderCampaigns(){
+  var rows = secGroup('tblCamp', secFilter('tblCamp', SC)), g = SECST.tblCamp.g;
+  regTable('tblCamp', tblCols('tblCamp'), rows, {file:'campaign_performance_by_' + g, sort: isPer('tblCamp') ? null : 'spend', dir:-1});
+}
+
+/* ---- Static vs Video ---- */
+function renderTypes(){
+  var rows = secGroup('tblType', secFilter('tblType', SC)), g = SECST.tblType.g;
+  regTable('tblType', tblCols('tblType'), rows, {file:'static_vs_video_by_' + g, sort: isPer('tblType') ? null : 'spend', dir:-1});
+}
+
+/* ---- Video ---- */
+var VC = ['spend','impressions','v3','hook','v','thru','hold','v25','v50','v75','v95','v100','wt'];
+function renderVideo(){
+  var base = ST.filter(function(s){ return s.v > 0 || s.v3 > 0; });
+  var g = SECST.tblVideo.g;
+  var rows = secGroup('tblVideo', secFilter('tblVideo', base));
+  var cl = g ? GLEAD[g].concat(VC) : ['id','name','est','cname','vlabel'].concat(VC);
+  regTable('tblVideo', colsA(cl), rows, {file:'video_performance' + (g ? '_by_' + g : ''), sort: isPer('tblVideo') ? null : 'v3', dir:-1});
+}
+
+/* ================= LOGIN / DATA ================= */
+function setBusy(b){ $('busy').style.display = b ? 'flex' : 'none'; }
+function showLogin(){ $('app').style.display = 'none'; $('login').style.display = 'flex'; }
+function doLogin(pwOverride){
+  var pw = (typeof pwOverride === 'string') ? pwOverride : $('pw').value;
+  if (!pw) return;
+  $('loginErr').textContent = '';
+  setBusy(true);
+  google.script.run
+    .withSuccessHandler(function(res){
+      setBusy(false);
+      if (!res || !res.ok){
+        $('loginErr').textContent = (res && res.error) || 'Login failed';
+        try { sessionStorage.removeItem('miz_pw'); } catch(e){}
+        showLogin(); return;
+      }
+      PW = pw;
+      try { sessionStorage.setItem('miz_pw', pw); } catch(e){}
+      init(res);
+    })
+    .withFailureHandler(function(err){
+      setBusy(false);
+      $('loginErr').textContent = 'Error: ' + ((err && err.message) || err);
+      showLogin();
+    })
+    .getDashboardData(pw);
+}
+function init(res){
+  DATA = res; KEYS = res.keys; K = {};
+  KEYS.forEach(function(k, i){ K[k] = i; });
+  ADD = KEYS.filter(function(k){ return k !== 'wt'; });
+  DATA.rows.forEach(function(r){
+    r.ck = r.cid || ('n:' + r.cname);
+    r.est = String(r.est || 'UNKNOWN').toUpperCase().trim() || 'UNKNOWN';
+    r.cst = String(r.cst || 'UNKNOWN').toUpperCase().trim() || 'UNKNOWN';
+  });
+  TABLES = {};
+  $('login').style.display = 'none'; $('app').style.display = 'block';
+  var nv = res.rows.filter(function(r){ return r.type === 'Video'; }).length;
+  var info = 'v' + APP_VERSION + ' · Data loaded: ' + res.updated + ' · ' + res.rows.length + ' unique Ad IDs (' + nv + ' video, ' + (res.rows.length - nv) + ' static) · ' + res.weeks.length + ' weeks';
+  if (res.merged) info += ' · ' + res.merged + ' duplicate Ad ID row(s) merged';
+  $('updInfo').textContent = info;
+  var msgs = [];
+  if (res.version !== APP_VERSION) msgs.push('Code.gs is an old version (server: ' + (res.version || 'unknown') + ', expected: ' + APP_VERSION + ') – paste the new Code.gs, save, then Deploy → Manage deployments → Edit → New version.');
+  if (res.missing && res.missing.length) msgs.push('Columns not found in header row (shown as 0): ' + res.missing.join(', '));
+  if (res.rows.length && res.rows.every(function(r){ return r.est === 'UNKNOWN'; })) msgs.push('Ad status is not coming from Code.gs – paste the latest Code.gs (FIXED_COLS = 6 with est / cst fields) and deploy a New version.');
+  var wb = $('warnBox');
+  if (msgs.length){ wb.style.display = 'block'; wb.innerHTML = msgs.map(esc).join('<br>'); }
+  else wb.style.display = 'none';
+  loadRules();
+  loadPick();
+  bindFilters();
+  setupFilters();
+  applyFilters();
+}
+function refreshData(){ if (PW) doLogin(PW); }
+function logout(){
+  try { sessionStorage.removeItem('miz_pw'); } catch(e){}
+  PW = ''; DATA = null; $('pw').value = ''; closeAllMenus(); showLogin();
+}
+
+window.addEventListener('load', function(){
+  $('pw').addEventListener('keydown', function(e){ if (e.key === 'Enter') doLogin(); });
+  var saved = ''; try { saved = sessionStorage.getItem('miz_pw') || ''; } catch(e){}
+  if (saved) doLogin(saved);
+});
+</script>
+<!-- ================= MOM / WOW MATRIX ================= -->
+<style>
+.pxbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.pxbar select,.pxbar input{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);font-size:14px}
+.pxbar select{cursor:pointer}
+.px td.r,.px th.r{min-width:105px}
+.px .pxv{font-weight:700}
+.px td.pxt{background:var(--card2);font-weight:800}
+.px tr.pxg td{border-top:2px solid var(--accent);font-weight:800}
+</style>
+
+<script>
+(function(){
+  var METRICS = [
+    ['spend','Spend'],['value','Purchase Value'],['roas','ROAS'],['purchases','Purchases'],['cpa','CPA'],['aov','AOV'],
+    ['impressions','Impressions'],['reach','Reach'],['freq','Frequency'],['cpm','CPM'],['clicks','Clicks'],['linkClicks','Link Clicks'],
+    ['ctr','CTR %'],['cpc','CPC'],['lpv','Landing Page Views'],['atc','Add to Cart'],['ic','Initiated Checkouts'],['cvr','Conversion %'],
+    ['v','Video Views'],['v3','3s Views'],['thru','ThruPlay'],['hook','Hook Rate %'],['hold','Hold Rate %'],
+    ['v25','Video 25%'],['v50','Video 50%'],['v75','Video 75%'],['v95','Video 95%'],['v100','Video 100%'],['wt','Avg Watch Time']
+  ];
+  var GROUPS = [['campaign','Campaign'],['ad','Ad'],['type','Type'],['status','Status'],['verdict','Verdict']];
+  // ratio metric -> the number it is divided by
+  var DEN = {roas:'spend', cpa:'purchases', aov:'purchases', freq:'reach', cpm:'impressions', ctr:'impressions', cpc:'clicks',
+             cvr:CVR_BASE, hook:'impressions', hold:'v3', wt:'v'};
+  var BOX = {
+    mom:{title:'Month on Month (MoM) matrix', sub:'Monthly figures are calculated from the weekly columns', tag:'MoM', metric:'spend', group:'campaign', show:'both', q:'', sort:'total', dir:-1},
+    wow:{title:'Week on Week (WoW) matrix', sub:'Each week compared with the week before it', tag:'WoW', metric:'spend', group:'campaign', show:'both', q:'', sort:'total', dir:-1}
+  };
+  var VIEW = {};
+
+  function opts(list, prefix, cur){
+    return list.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + prefix + o[1] + '</option>'; }).join('');
+  }
+  function metricName(k){ return METRICS.filter(function(m){ return m[0] === k; })[0][1]; }
+
+  /* ---------- columns ---------- */
+  function columns(id){
+    var out = [];
+    if (id === 'wow'){
+      for (var w = W0; w <= W1; w++) out.push({label:String(DATA.weeks[w]), weeks:[w], prev:w > 0 ? [w - 1] : null});
+      return out;
+    }
+    var months = [], map = {};
+    DATA.weeks.forEach(function(lab, w){
+      var m = String(lab).match(/^\d{1,2}[-\/ ]([A-Za-z]{3})[-\/ ](\d{2,4})$/);
+      var key = m ? m[1] + '-' + m[2] : String(lab);
+      if (!map[key]){ map[key] = {key:key, weeks:[]}; months.push(map[key]); }
+      map[key].weeks.push(w);
+    });
+    months.forEach(function(mo, i){
+      var inside = mo.weeks.filter(function(w){ return w >= W0 && w <= W1; });
+      if (inside.length) out.push({label:mo.key + ' (' + inside.length + 'w)', weeks:inside, prev:i > 0 ? months[i - 1].weeks : null});
+    });
+    return out;
+  }
+
+  /* ---------- maths ---------- */
+  // returns null when there is nothing to show (no delivery, or divide by zero)
+  function calc(ads, weeks, k){
+    var a = blank();
+    ads.forEach(function(s){
+      var r = s.row;
+      weeks.forEach(function(w){
+        ADD.forEach(function(x){ a[x] += r.d[K[x]][w] || 0; });
+        a.wtw += (r.d[K.wt][w] || 0) * (r.d[K.v][w] || 0);
+      });
+    });
+    finish(a);
+    if (!(a.spend > 0 || a.impressions > 0 || a.value > 0)) return null;
+    if (DEN[k] && !(a[DEN[k]] > 0)) return null;
+    return a[k];
+  }
+  function groups(list, mode){
+    var map = {}, out = [];
+    list.forEach(function(s){
+      var key, name, sub = '', id = '';
+      if (mode === 'campaign'){ key = s.row.ck; name = s.cname; id = s.cid; }
+      else if (mode === 'type'){ key = s.type; name = s.type; }
+      else if (mode === 'status'){ key = s.est; name = statusLabel(s.est); }
+      else if (mode === 'verdict'){ key = s.verdict; name = s.vlabel; }
+      else { key = s.id || s.name; name = s.name; id = s.id; sub = s.cname; }
+      var g = map['_' + key];
+      if (!g){ g = map['_' + key] = {name:name, sub:sub, id:id, ads:[]}; out.push(g); }
+      g.ads.push(s);
+    });
+    return out;
+  }
+  function change(cur, prev){
+    if (cur === null) return null;
+    return chg(cur, prev === null ? 0 : prev);
+  }
+
+  /* ---------- draw ---------- */
+  function draw(id){
+    var b = BOX[id], el = $('pxT_' + id);
+    if (!DATA || !el) return;
+    var k = b.metric, cs = columns(id), q = b.q.trim().toLowerCase();
+    var allWeeks = [];
+    for (var w = W0; w <= W1; w++) allWeeks.push(w);
+
+    function build(g){
+      g.total = calc(g.ads, allWeeks, k);
+      g.cells = cs.map(function(c){
+        var v = calc(g.ads, c.weeks, k), p = c.prev ? calc(g.ads, c.prev, k) : null;
+        return {v:v, d:c.prev ? change(v, p) : null, p:p, hasPrev:!!c.prev};
+      });
+      return g;
+    }
+    var rows = groups(SC, b.group).filter(function(g){
+      return !q || (g.name + ' ' + g.sub + ' ' + g.id).toLowerCase().indexOf(q) >= 0;
+    }).map(build);
+    if (!rows.length || !cs.length){ el.innerHTML = '<div class="empty">No data for the current filters</div>'; VIEW[id] = null; return; }
+
+    function sortVal(g){
+      if (b.sort === 'name') return g.name;
+      if (b.sort === 'total') return g.total;
+      var i = cs.map(function(c){ return c.label; }).indexOf(b.sort);
+      if (i < 0) return g.total;
+      var c = g.cells[i];
+      return b.show === 'chg' ? (c.d === Infinity ? 1e12 : c.d) : c.v;
+    }
+    rows.sort(function(x, y){
+      var a = sortVal(x), c = sortVal(y);
+      if (b.sort === 'name') return b.dir * String(a).localeCompare(String(c));
+      if (a === null) return c === null ? 0 : 1;
+      if (c === null) return -1;
+      return b.dir * (a - c);
+    });
+
+    var shown = rows.slice(0, 200), all = [];
+    rows.forEach(function(g){ all = all.concat(g.ads); });
+    var grand = build({name:'Grand Total', sub:'', id:'', ads:all});
+    VIEW[id] = {cols:cs, rows:rows.concat([grand])};
+
+    function arrow(key){ return b.sort === key ? (b.dir > 0 ? ' ▲' : ' ▼') : ''; }
+    function fmt(v){ return v === null ? '–' : C[k].f(v); }
+    function cell(c){
+      var badge = (c.hasPrev && c.v !== null) ? deltaBadge(c.v, c.p === null ? 0 : c.p, C[k].b) : '<span class="dl nu">–</span>';
+      if (b.show === 'value') return '<td class="r"><div class="pxv">' + fmt(c.v) + '</div></td>';
+      if (b.show === 'chg') return '<td class="r">' + badge + '</td>';
+      return '<td class="r"><div class="pxv">' + fmt(c.v) + '</div><div>' + badge + '</div></td>';
+    }
+    var gName = GROUPS.filter(function(x){ return x[0] === b.group; })[0][1];
+    var h = '<table><thead><tr><th class="l" data-k="name">' + gName + arrow('name') + '</th><th class="r" data-k="total">Total' + arrow('total') + '</th>' +
+      cs.map(function(c){ return '<th class="r" data-k="' + esc(c.label) + '">' + esc(c.label) + arrow(c.label) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    shown.concat([grand]).forEach(function(g){
+      var sub = [g.id ? 'ID ' + g.id : '', g.sub].filter(Boolean).join(' · ');
+      h += '<tr class="' + (g === grand ? 'pxg' : '') + '"><td class="l" title="' + esc(g.name) + '">' + esc(g.name) + (sub ? '<div class="cs">' + esc(sub) + '</div>' : '') + '</td>' +
+        '<td class="r pxt">' + fmt(g.total) + '</td>' + g.cells.map(cell).join('') + '</tr>';
+    });
+    h += '</tbody></table>';
+    if (rows.length > shown.length) h += '<div class="note">Showing first ' + shown.length + ' of ' + rows.length + ' rows. Download includes all rows.</div>';
+    el.innerHTML = h;
+  }
+
+  /* ---------- download ---------- */
+  function download(id){
+    var v = VIEW[id], b = BOX[id];
+    if (!v){ toast('Nothing to download'); return; }
+    function num(x){ return x === null ? '' : (x === Infinity ? 'new' : Math.round(x * 100) / 100); }
+    var head = ['Name','Ad / Campaign ID','Campaign','Metric','Total'];
+    v.cols.forEach(function(c){
+      if (b.show !== 'chg') head.push(c.label);
+      if (b.show !== 'value') head.push(c.label + ' ' + b.tag + ' %');
+    });
+    var lines = [head.map(function(x){ return csvCell(x); }).join(',')];
+    v.rows.forEach(function(g){
+      var r = [g.name, g.id, g.sub, metricName(b.metric), num(g.total)];
+      g.cells.forEach(function(c){
+        if (b.show !== 'chg') r.push(num(c.v));
+        if (b.show !== 'value') r.push(num(c.d));
+      });
+      lines.push(r.map(function(x, i){ return csvCell(x, i === 1); }).join(','));
+    });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], {type:'text/csv;charset=utf-8;'}));
+    a.download = id + '_' + b.metric + '_by_' + b.group + '_' + today() + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Downloading ' + a.download);
+  }
+
+  /* ---------- create the two cards ---------- */
+  function mount(id){
+    if ($('px_' + id)) return;
+    var b = BOX[id], card = document.createElement('div');
+    card.className = 'card'; card.id = 'px_' + id;
+    card.innerHTML =
+      '<div class="chead"><div><h3>' + b.title + '</h3><div class="sec-sub">' + b.sub + '</div></div>' +
+      '<div class="r"><button type="button" class="btn" data-act="csv">⬇ Download CSV</button></div></div>' +
+      '<div class="pxbar">' +
+        '<input type="text" data-f="q" placeholder="Search…">' +
+        '<select data-f="metric">' + opts(METRICS, 'Metric: ', b.metric) + '</select>' +
+        '<select data-f="group">' + opts(GROUPS, 'Group: ', b.group) + '</select>' +
+        '<select data-f="show">' + opts([['both','Value + ' + b.tag + ' %'],['value','Value'],['chg', b.tag + ' %']], 'Show: ', b.show) + '</select>' +
+      '</div><div class="tbl px" id="pxT_' + id + '"></div>';
+    var before = $('sFunnel');
+    before.parentNode.insertBefore(card, before);
+
+    function onEdit(e){
+      var f = e.target.getAttribute('data-f');
+      if (!f) return;
+      b[f] = e.target.value;
+      if (f === 'group'){ b.sort = 'total'; b.dir = -1; }
+      draw(id);
+    }
+    card.addEventListener('input', onEdit);
+    card.addEventListener('change', onEdit);
+    card.addEventListener('click', function(e){
+      if (e.target.getAttribute('data-act') === 'csv'){ download(id); return; }
+      var th = e.target.closest('th[data-k]');
+      if (!th) return;
+      var key = th.getAttribute('data-k');
+      b.dir = b.sort === key ? -b.dir : -1;
+      b.sort = key;
+      draw(id);
+    });
+  }
+
+  var oldRenderAll = renderAll;
+  renderAll = function(){
+    oldRenderAll.apply(this, arguments);
+    ['mom','wow'].forEach(function(id){ mount(id); draw(id); });
+  };
+})();
+</script>
+
+</body>
+</html>
